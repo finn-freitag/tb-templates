@@ -1,0 +1,36 @@
+id: opensuse-tumbleweed
+name: openSUSE Tumbleweed
+description: Official openSUSE Tumbleweed Minimal-VM cloud image (rolling)
+version: "1"
+family: linux
+icon: opensuse
+guest_profile: cloud-init
+readiness: ssh
+default_user: tossbox
+supported_services: [ssh, vnc, http, https]
+min_resources: { vcpus: 1, ram_mb: 1024, storage_gb: 8 }
+default_resources: { vcpus: 2, ram_mb: 2048, storage_gb: 20 }
+license: false
+arch: [x86_64]
+images:
+  libvirt:
+    url: https://download.opensuse.org/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.x86_64-Cloud.qcow2
+    format: qcow2
+  docker-qemu:
+    url: docker://qemux/qemu:latest
+    format: container
+params:
+  os_variant: opensusetumbleweed
+  docker_qemu.boot_image: https://download.opensuse.org/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.x86_64-Cloud.qcow2
+arch_variants:
+  arm64:
+    images:
+      libvirt:
+        url: https://download.opensuse.org/ports/aarch64/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.aarch64-Cloud.qcow2
+        format: qcow2
+      docker-qemu:
+        url: docker://qemux/qemu-arm:latest
+        format: container
+    params:
+      firmware: efi
+      docker_qemu.boot_image: https://download.opensuse.org/ports/aarch64/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.aarch64-Cloud.qcow2

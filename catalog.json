@@ -767,6 +767,132 @@
       }
     },
     {
+      "id": "freebsd-14",
+      "name": "FreeBSD 14.5",
+      "description": "Official FreeBSD BASIC-CLOUDINIT image (UFS), provisioned by nuageinit",
+      "version": "1",
+      "family": "bsd",
+      "icon": "freebsd",
+      "guest_profile": "cloud-init",
+      "readiness": "ssh",
+      "default_user": "tossbox",
+      "supported_services": [
+        "ssh",
+        "vnc",
+        "http",
+        "https"
+      ],
+      "min_resources": {
+        "vcpus": 1,
+        "ram_mb": 1024,
+        "storage_gb": 8
+      },
+      "default_resources": {
+        "vcpus": 2,
+        "ram_mb": 2048,
+        "storage_gb": 20
+      },
+      "license": false,
+      "arch": [
+        "x86_64"
+      ],
+      "images": {
+        "docker-qemu": {
+          "url": "docker://qemux/qemu:latest",
+          "format": "container"
+        },
+        "libvirt": {
+          "url": "https://download.freebsd.org/releases/VM-IMAGES/14.5-RELEASE/amd64/Latest/FreeBSD-14.5-RELEASE-amd64-BASIC-CLOUDINIT-ufs.qcow2.xz",
+          "format": "qcow2"
+        }
+      },
+      "params": {
+        "docker_qemu.boot_image": "https://download.freebsd.org/releases/VM-IMAGES/14.5-RELEASE/amd64/Latest/FreeBSD-14.5-RELEASE-amd64-BASIC-CLOUDINIT-ufs.qcow2.xz",
+        "os_variant": "freebsd14.0"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "docker-qemu": {
+              "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "libvirt": {
+              "url": "https://download.freebsd.org/releases/VM-IMAGES/14.5-RELEASE/aarch64/Latest/FreeBSD-14.5-RELEASE-arm64-aarch64-BASIC-CLOUDINIT-ufs.qcow2.xz",
+              "format": "qcow2"
+            }
+          },
+          "params": {
+            "docker_qemu.boot_image": "https://download.freebsd.org/releases/VM-IMAGES/14.5-RELEASE/aarch64/Latest/FreeBSD-14.5-RELEASE-arm64-aarch64-BASIC-CLOUDINIT-ufs.qcow2.xz",
+            "firmware": "efi"
+          }
+        }
+      }
+    },
+    {
+      "id": "freebsd-15",
+      "name": "FreeBSD 15.2",
+      "description": "Official FreeBSD BASIC-CLOUDINIT image (UFS), provisioned by nuageinit",
+      "version": "1",
+      "family": "bsd",
+      "icon": "freebsd",
+      "guest_profile": "cloud-init",
+      "readiness": "ssh",
+      "default_user": "tossbox",
+      "supported_services": [
+        "ssh",
+        "vnc",
+        "http",
+        "https"
+      ],
+      "min_resources": {
+        "vcpus": 1,
+        "ram_mb": 1024,
+        "storage_gb": 8
+      },
+      "default_resources": {
+        "vcpus": 2,
+        "ram_mb": 2048,
+        "storage_gb": 20
+      },
+      "license": false,
+      "arch": [
+        "x86_64"
+      ],
+      "images": {
+        "docker-qemu": {
+          "url": "docker://qemux/qemu:latest",
+          "format": "container"
+        },
+        "libvirt": {
+          "url": "https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/amd64/Latest/FreeBSD-15.2-RELEASE-amd64-BASIC-CLOUDINIT-ufs.qcow2.xz",
+          "format": "qcow2"
+        }
+      },
+      "params": {
+        "docker_qemu.boot_image": "https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/amd64/Latest/FreeBSD-15.2-RELEASE-amd64-BASIC-CLOUDINIT-ufs.qcow2.xz",
+        "os_variant": "freebsd15.0"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "docker-qemu": {
+              "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "libvirt": {
+              "url": "https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/aarch64/Latest/FreeBSD-15.2-RELEASE-arm64-aarch64-BASIC-CLOUDINIT-ufs.qcow2.xz",
+              "format": "qcow2"
+            }
+          },
+          "params": {
+            "docker_qemu.boot_image": "https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/aarch64/Latest/FreeBSD-15.2-RELEASE-arm64-aarch64-BASIC-CLOUDINIT-ufs.qcow2.xz",
+            "firmware": "efi"
+          }
+        }
+      }
+    },
+    {
       "id": "iphone",
       "name": "iPhone (physical)",
       "description": "A supervised physical iPhone attached to a phone node via USB (Activation Lock off). Leased from a pool; erased and set up between uses. No remote services yet.",
@@ -795,6 +921,61 @@
         "usb-phone": {
           "url": "",
           "format": "none"
+        }
+      }
+    },
+    {
+      "id": "kali-linux",
+      "name": "Kali Linux 2026.3",
+      "description": "Official Kali Linux generic cloud image (headless, no default tool metapackages)",
+      "version": "1",
+      "family": "linux",
+      "icon": "kali",
+      "guest_profile": "cloud-init",
+      "readiness": "ssh",
+      "default_user": "tossbox",
+      "supported_services": [
+        "ssh",
+        "vnc",
+        "http",
+        "https"
+      ],
+      "min_resources": {
+        "vcpus": 1,
+        "ram_mb": 1024,
+        "storage_gb": 25
+      },
+      "default_resources": {
+        "vcpus": 2,
+        "ram_mb": 4096,
+        "storage_gb": 40
+      },
+      "license": false,
+      "arch": [
+        "x86_64"
+      ],
+      "images": {
+        "libvirt": {
+          "url": "https://kali.download/cloud-images/kali-2026.3/kali-linux-2026.3-cloud-genericcloud-amd64.tar.xz",
+          "format": "raw",
+          "sha256": "087a9c43b6082b0a6aae666debe26c9edf6e3960a90952fc94720e755d628e58"
+        }
+      },
+      "params": {
+        "os_variant": "debian13"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "libvirt": {
+              "url": "https://kali.download/cloud-images/kali-2026.3/kali-linux-2026.3-cloud-genericcloud-arm64.tar.xz",
+              "format": "raw",
+              "sha256": "99710b573bf64fb6d995fac564923c1d24881cad6a2002ea9c88f4fb48cf78af"
+            }
+          },
+          "params": {
+            "firmware": "efi"
+          }
         }
       }
     },
@@ -1105,6 +1286,132 @@
       "params": {
         "orchard.image_password": "admin",
         "orchard.image_username": "admin"
+      }
+    },
+    {
+      "id": "opensuse-leap-16",
+      "name": "openSUSE Leap 16.0",
+      "description": "Official openSUSE Leap Minimal-VM cloud image",
+      "version": "1",
+      "family": "linux",
+      "icon": "opensuse",
+      "guest_profile": "cloud-init",
+      "readiness": "ssh",
+      "default_user": "tossbox",
+      "supported_services": [
+        "ssh",
+        "vnc",
+        "http",
+        "https"
+      ],
+      "min_resources": {
+        "vcpus": 1,
+        "ram_mb": 1024,
+        "storage_gb": 8
+      },
+      "default_resources": {
+        "vcpus": 2,
+        "ram_mb": 2048,
+        "storage_gb": 20
+      },
+      "license": false,
+      "arch": [
+        "x86_64"
+      ],
+      "images": {
+        "docker-qemu": {
+          "url": "docker://qemux/qemu:latest",
+          "format": "container"
+        },
+        "libvirt": {
+          "url": "https://download.opensuse.org/distribution/leap/16.0/appliances/Leap-16.0-Minimal-VM.x86_64-Cloud.qcow2",
+          "format": "qcow2"
+        }
+      },
+      "params": {
+        "docker_qemu.boot_image": "https://download.opensuse.org/distribution/leap/16.0/appliances/Leap-16.0-Minimal-VM.x86_64-Cloud.qcow2",
+        "os_variant": "opensuse-unknown"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "docker-qemu": {
+              "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "libvirt": {
+              "url": "https://download.opensuse.org/distribution/leap/16.0/appliances/Leap-16.0-Minimal-VM.aarch64-Cloud.qcow2",
+              "format": "qcow2"
+            }
+          },
+          "params": {
+            "docker_qemu.boot_image": "https://download.opensuse.org/distribution/leap/16.0/appliances/Leap-16.0-Minimal-VM.aarch64-Cloud.qcow2",
+            "firmware": "efi"
+          }
+        }
+      }
+    },
+    {
+      "id": "opensuse-tumbleweed",
+      "name": "openSUSE Tumbleweed",
+      "description": "Official openSUSE Tumbleweed Minimal-VM cloud image (rolling)",
+      "version": "1",
+      "family": "linux",
+      "icon": "opensuse",
+      "guest_profile": "cloud-init",
+      "readiness": "ssh",
+      "default_user": "tossbox",
+      "supported_services": [
+        "ssh",
+        "vnc",
+        "http",
+        "https"
+      ],
+      "min_resources": {
+        "vcpus": 1,
+        "ram_mb": 1024,
+        "storage_gb": 8
+      },
+      "default_resources": {
+        "vcpus": 2,
+        "ram_mb": 2048,
+        "storage_gb": 20
+      },
+      "license": false,
+      "arch": [
+        "x86_64"
+      ],
+      "images": {
+        "docker-qemu": {
+          "url": "docker://qemux/qemu:latest",
+          "format": "container"
+        },
+        "libvirt": {
+          "url": "https://download.opensuse.org/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.x86_64-Cloud.qcow2",
+          "format": "qcow2"
+        }
+      },
+      "params": {
+        "docker_qemu.boot_image": "https://download.opensuse.org/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.x86_64-Cloud.qcow2",
+        "os_variant": "opensusetumbleweed"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "docker-qemu": {
+              "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "libvirt": {
+              "url": "https://download.opensuse.org/ports/aarch64/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.aarch64-Cloud.qcow2",
+              "format": "qcow2"
+            }
+          },
+          "params": {
+            "docker_qemu.boot_image": "https://download.opensuse.org/ports/aarch64/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.aarch64-Cloud.qcow2",
+            "firmware": "efi"
+          }
+        }
       }
     },
     {

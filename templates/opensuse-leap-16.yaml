@@ -1,0 +1,36 @@
+id: opensuse-leap-16
+name: openSUSE Leap 16.0
+description: Official openSUSE Leap Minimal-VM cloud image
+version: "1"
+family: linux
+icon: opensuse
+guest_profile: cloud-init
+readiness: ssh
+default_user: tossbox
+supported_services: [ssh, vnc, http, https]
+min_resources: { vcpus: 1, ram_mb: 1024, storage_gb: 8 }
+default_resources: { vcpus: 2, ram_mb: 2048, storage_gb: 20 }
+license: false
+arch: [x86_64]
+images:
+  libvirt:
+    url: https://download.opensuse.org/distribution/leap/16.0/appliances/Leap-16.0-Minimal-VM.x86_64-Cloud.qcow2
+    format: qcow2
+  docker-qemu:
+    url: docker://qemux/qemu:latest
+    format: container
+params:
+  os_variant: opensuse-unknown
+  docker_qemu.boot_image: https://download.opensuse.org/distribution/leap/16.0/appliances/Leap-16.0-Minimal-VM.x86_64-Cloud.qcow2
+arch_variants:
+  arm64:
+    images:
+      libvirt:
+        url: https://download.opensuse.org/distribution/leap/16.0/appliances/Leap-16.0-Minimal-VM.aarch64-Cloud.qcow2
+        format: qcow2
+      docker-qemu:
+        url: docker://qemux/qemu-arm:latest
+        format: container
+    params:
+      firmware: efi
+      docker_qemu.boot_image: https://download.opensuse.org/distribution/leap/16.0/appliances/Leap-16.0-Minimal-VM.aarch64-Cloud.qcow2

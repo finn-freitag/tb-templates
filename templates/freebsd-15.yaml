@@ -1,0 +1,37 @@
+id: freebsd-15
+name: FreeBSD 15.2
+description: Official FreeBSD BASIC-CLOUDINIT image (UFS), provisioned by nuageinit
+version: "1"
+family: bsd
+icon: freebsd
+guest_profile: cloud-init        # nuageinit (FreeBSD base system) reads the NoCloud seed
+readiness: ssh
+default_user: tossbox
+supported_services: [ssh, vnc, http, https]
+min_resources: { vcpus: 1, ram_mb: 1024, storage_gb: 8 }
+default_resources: { vcpus: 2, ram_mb: 2048, storage_gb: 20 }
+license: false
+arch: [x86_64]
+images:
+  # .qcow2.xz: the agent unpacks it once after the download.
+  libvirt:
+    url: https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/amd64/Latest/FreeBSD-15.2-RELEASE-amd64-BASIC-CLOUDINIT-ufs.qcow2.xz
+    format: qcow2
+  docker-qemu:
+    url: docker://qemux/qemu:latest
+    format: container
+params:
+  os_variant: freebsd15.0
+  docker_qemu.boot_image: https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/amd64/Latest/FreeBSD-15.2-RELEASE-amd64-BASIC-CLOUDINIT-ufs.qcow2.xz
+arch_variants:
+  arm64:
+    images:
+      libvirt:
+        url: https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/aarch64/Latest/FreeBSD-15.2-RELEASE-arm64-aarch64-BASIC-CLOUDINIT-ufs.qcow2.xz
+        format: qcow2
+      docker-qemu:
+        url: docker://qemux/qemu-arm:latest
+        format: container
+    params:
+      firmware: efi
+      docker_qemu.boot_image: https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/aarch64/Latest/FreeBSD-15.2-RELEASE-arm64-aarch64-BASIC-CLOUDINIT-ufs.qcow2.xz
