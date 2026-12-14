@@ -1,0 +1,36 @@
+id: openbsd-8-0
+name: OpenBSD 8.0
+description: OpenBSD built with packer/openbsd (no official cloud images); first boot provisioning by tossbox-firstboot
+version: "1"
+family: bsd
+icon: openbsd
+guest_profile: openbsd           # "tbseed" ISO read by tossbox-firstboot, see docs/FORMAT.md
+readiness: ssh
+default_user: tossbox
+supported_services: [ssh, vnc, http, https]
+# The image's root file system is 16 GB; OpenBSD can't grow a mounted root,
+# extra disk space stays unpartitioned.
+min_resources: { vcpus: 1, ram_mb: 512, storage_gb: 16 }
+default_resources: { vcpus: 2, ram_mb: 1024, storage_gb: 16 }
+license: false
+arch: [x86_64]
+images:
+  # Built with packer/openbsd and copied to <data_dir>/images/ on each node.
+  libvirt:
+    url: local:tossbox-openbsd-8.0-x86_64.qcow2
+    format: qcow2
+  docker-qemu:
+    url: docker://qemux/qemu:latest
+    format: container
+params:
+  os_variant: openbsd7.6
+  docker_qemu.boot_image: local:tossbox-openbsd-8.0-x86_64.qcow2
+arch_variants:
+  # Needs an image built on an arm64 host: ./build.sh arm64
+  arm64:
+    images:
+      libvirt:
+        url: local:tossbox-openbsd-8.0-arm64.qcow2
+        format: qcow2
+    params:
+      firmware: efi

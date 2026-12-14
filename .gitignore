@@ -4,3 +4,5 @@ packer/windows/output/
 packer_cache/
 *.iso
 *.qcow2
+packer/openbsd/output/
+result

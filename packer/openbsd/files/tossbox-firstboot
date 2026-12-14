@@ -1,0 +1,94 @@
+#!/bin/sh
+# Tossbox first-boot provisioning for OpenBSD (guest profile "openbsd").
+#
+# Run from /etc/rc.local on every boot. Looks for the seed CD the agent
+# attaches (ISO 9660, volume label "tbseed", plain files, see
+# tb-templates docs/FORMAT.md) and applies it once per instance id:
+# host name, user (wheel, doas) with password and SSH keys, packages and
+# an optional setup script. Values are never evaluated as shell code
+# (except setup.sh, which is the template's script).
+set -u
+PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin
+MNT=/mnt/tbseed
+STATE=/var/db/tossbox-instance-id
+LOG=/var/log/tossbox-firstboot.log
+
+log() { echo "tossbox-firstboot: $*" | tee -a "$LOG"; }
+
+mkdir -p "$MNT"
+found=
+for dev in cd0a cd0c cd1a cd1c cd2a cd2c; do
+	[ -b "/dev/$dev" ] || continue
+	mount -t cd9660 -o ro "/dev/$dev" "$MNT" 2>/dev/null || continue
+	if [ -f "$MNT/instance_id" ]; then
+		found=1
+		break
+	fi
+	umount "$MNT"
+done
+[ -n "$found" ] || exit 0
+trap 'umount "$MNT" 2>/dev/null' EXIT
+
+# first line of a seed file, without CR
+line() { [ -f "$MNT/$1" ] && head -n 1 "$MNT/$1" | tr -d '\r'; }
+
+iid=$(line instance_id)
+[ -n "$iid" ] || exit 0
+if [ -f "$STATE" ] && [ "$(cat "$STATE")" = "$iid" ]; then
+	exit 0
+fi
+log "applying seed for instance $iid"
+
+host=$(line hostname)
+case $host in
+'' | *[!A-Za-z0-9.-]*) log "ignoring invalid host name"; host= ;;
+esac
+if [ -n "$host" ]; then
+	echo "$host" >/etc/myname
+	hostname "$host"
+fi
+
+user=$(line user)
+case $user in
+'' | [!a-z_]* | *[!a-z0-9_-]*) log "ignoring invalid user name"; user= ;;
+esac
+if [ -n "$user" ]; then
+	if ! id "$user" >/dev/null 2>&1; then
+		useradd -m -G wheel -s /bin/ksh "$user" || log "useradd $user failed"
+	fi
+	pw=$(line password)
+	if [ -n "$pw" ]; then
+		hash=$(printf '%s\n' "$pw" | encrypt)
+		usermod -p "$hash" "$user" || log "setting the password failed"
+	fi
+	home=$(awk -F: -v u="$user" '$1 == u { print $6 }' /etc/passwd)
+	if [ -n "$home" ] && [ -s "$MNT/ssh_keys" ]; then
+		install -d -m 700 -o "$user" "$home/.ssh"
+		tr -d '\r' <"$MNT/ssh_keys" >"$home/.ssh/authorized_keys"
+		chown "$user" "$home/.ssh/authorized_keys"
+		chmod 600 "$home/.ssh/authorized_keys"
+	fi
+fi
+
+# Packages (template param cloudinit.packages), installed from installurl.
+if [ -s "$MNT/packages" ]; then
+	pkgs=
+	for p in $(tr -d '\r' <"$MNT/packages" | tr ',' ' '); do
+		case $p in
+		*[!A-Za-z0-9._+%-]*) log "ignoring invalid package name" ;;
+		*) pkgs="$pkgs $p" ;;
+		esac
+	done
+	# shellcheck disable=SC2086 # word splitting intended
+	[ -n "$pkgs" ] && pkg_add -I $pkgs >>"$LOG" 2>&1
+fi
+
+# Setup script (template param cloudinit.script), once, as root.
+if [ -s "$MNT/setup.sh" ]; then
+	install -m 700 "$MNT/setup.sh" /var/db/tossbox-setup.sh
+	/bin/sh /var/db/tossbox-setup.sh >/var/log/tossbox-setup.log 2>&1
+	log "setup.sh exited with $?"
+fi
+
+printf '%s\n' "$iid" >"$STATE"
+log "done"

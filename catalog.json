@@ -1352,6 +1352,64 @@
       }
     },
     {
+      "id": "openbsd-8-0",
+      "name": "OpenBSD 8.0",
+      "description": "OpenBSD built with packer/openbsd (no official cloud images); first boot provisioning by tossbox-firstboot",
+      "version": "1",
+      "family": "bsd",
+      "icon": "openbsd",
+      "guest_profile": "openbsd",
+      "readiness": "ssh",
+      "default_user": "tossbox",
+      "supported_services": [
+        "ssh",
+        "vnc",
+        "http",
+        "https"
+      ],
+      "min_resources": {
+        "vcpus": 1,
+        "ram_mb": 512,
+        "storage_gb": 16
+      },
+      "default_resources": {
+        "vcpus": 2,
+        "ram_mb": 1024,
+        "storage_gb": 16
+      },
+      "license": false,
+      "arch": [
+        "x86_64"
+      ],
+      "images": {
+        "docker-qemu": {
+          "url": "docker://qemux/qemu:latest",
+          "format": "container"
+        },
+        "libvirt": {
+          "url": "local:tossbox-openbsd-8.0-x86_64.qcow2",
+          "format": "qcow2"
+        }
+      },
+      "params": {
+        "docker_qemu.boot_image": "local:tossbox-openbsd-8.0-x86_64.qcow2",
+        "os_variant": "openbsd7.6"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "libvirt": {
+              "url": "local:tossbox-openbsd-8.0-arm64.qcow2",
+              "format": "qcow2"
+            }
+          },
+          "params": {
+            "firmware": "efi"
+          }
+        }
+      }
+    },
+    {
       "id": "opensuse-leap-16",
       "name": "openSUSE Leap 16.0",
       "description": "Official openSUSE Leap Minimal-VM cloud image",
