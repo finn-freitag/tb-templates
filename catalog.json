@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-14T01:24:13Z",
+  "generated_at": "2026-12-14T01:33:14Z",
   "templates": [
     {
       "id": "almalinux-10",
@@ -1286,6 +1286,69 @@
       "params": {
         "orchard.image_password": "admin",
         "orchard.image_username": "admin"
+      }
+    },
+    {
+      "id": "nixos-26-11",
+      "name": "NixOS 26.11",
+      "description": "NixOS with cloud-init, built from nix/nixos in this repository",
+      "version": "1",
+      "family": "linux",
+      "icon": "nixos",
+      "guest_profile": "cloud-init",
+      "readiness": "ssh",
+      "default_user": "tossbox",
+      "supported_services": [
+        "ssh",
+        "vnc",
+        "http",
+        "https"
+      ],
+      "min_resources": {
+        "vcpus": 1,
+        "ram_mb": 1024,
+        "storage_gb": 8
+      },
+      "default_resources": {
+        "vcpus": 2,
+        "ram_mb": 2048,
+        "storage_gb": 20
+      },
+      "license": false,
+      "arch": [
+        "x86_64"
+      ],
+      "images": {
+        "docker-qemu": {
+          "url": "docker://qemux/qemu:latest",
+          "format": "container"
+        },
+        "libvirt": {
+          "url": "local:tossbox-nixos-26.11-x86_64.qcow2",
+          "format": "qcow2"
+        }
+      },
+      "params": {
+        "docker_qemu.boot_image": "local:tossbox-nixos-26.11-x86_64.qcow2",
+        "os_variant": "nixos-unknown"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "docker-qemu": {
+              "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "libvirt": {
+              "url": "local:tossbox-nixos-26.11-arm64.qcow2",
+              "format": "qcow2"
+            }
+          },
+          "params": {
+            "docker_qemu.boot_image": "local:tossbox-nixos-26.11-arm64.qcow2",
+            "firmware": "efi"
+          }
+        }
       }
     },
     {

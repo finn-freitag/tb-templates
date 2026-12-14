@@ -24,7 +24,8 @@ jobs:
       - name: https image URLs reachable
         run: |
           fail=0
-          for url in $(jq -r '.templates[].images[].url | select(startswith("https://"))' catalog.json | sort -u); do
+          # Images of all architectures plus docker-qemu boot images.
+          for url in $(jq -r '.templates[] | (.images[].url, ((.arch_variants // {})[] | .images[].url), (.params // {})["docker_qemu.boot_image"], ((.arch_variants // {})[] | (.params // {})["docker_qemu.boot_image"])) | select(. != null and startswith("https://"))' catalog.json | sort -u); do
             code=$(curl -sIL -o /dev/null -w '%{http_code}' --max-time 60 "$url")
             echo "$code $url"
             [ "$code" = "200" ] || fail=1
@@ -36,7 +37,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-packer@main
       - name: packer fmt
-        run: packer fmt -check -diff packer/windows
+        run: packer fmt -check -diff -recursive packer
       - name: packer validate
         working-directory: packer/windows
         run: |

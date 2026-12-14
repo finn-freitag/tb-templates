@@ -1,0 +1,40 @@
+id: nixos-26-11
+name: NixOS 26.11
+description: NixOS with cloud-init, built from nix/nixos in this repository
+version: "1"
+family: linux
+icon: nixos
+guest_profile: cloud-init
+readiness: ssh
+default_user: tossbox
+supported_services: [ssh, vnc, http, https]
+min_resources: { vcpus: 1, ram_mb: 1024, storage_gb: 8 }
+default_resources: { vcpus: 2, ram_mb: 2048, storage_gb: 20 }
+license: false
+arch: [x86_64]
+images:
+  # Built by nix/nixos (see its README). Until the image is published as a
+  # release asset of this repository (.github/workflows/nixos-image.yml), it
+  # must be copied to <data_dir>/images/ on each node; then switch these to
+  # the release URL plus sha256 and bump version.
+  libvirt:
+    url: local:tossbox-nixos-26.11-x86_64.qcow2
+    format: qcow2
+  docker-qemu:
+    url: docker://qemux/qemu:latest
+    format: container
+params:
+  os_variant: nixos-unknown
+  docker_qemu.boot_image: local:tossbox-nixos-26.11-x86_64.qcow2
+arch_variants:
+  arm64:
+    images:
+      libvirt:
+        url: local:tossbox-nixos-26.11-arm64.qcow2
+        format: qcow2
+      docker-qemu:
+        url: docker://qemux/qemu-arm:latest
+        format: container
+    params:
+      firmware: efi
+      docker_qemu.boot_image: local:tossbox-nixos-26.11-arm64.qcow2
