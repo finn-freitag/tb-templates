@@ -13,9 +13,9 @@ id: debian-13                 # unique, [a-z0-9-]
 name: Debian 13 (Trixie)
 description: Official Debian generic cloud image
 version: "1"                  # bump when the image or provisioning changes
-family: linux                 # linux | windows | android | macos | ios | chromeos | browser
+family: linux                 # linux | bsd | windows | android | macos | ios | chromeos | browser
 icon: debian                  # optional, UI hint
-guest_profile: cloud-init     # cloud-init | cloudbase-init | android | tart | phone | none
+guest_profile: cloud-init     # cloud-init | cloudbase-init | openbsd | android | tart | phone | none
 readiness: ssh                # ssh | rdp | adb | vnc | http | https | none (vnc/http/https: TCP connect)
 default_user: tossbox         # user created / used for ssh, rdp, vnc
 supported_services: [ssh, vnc, http, https]
@@ -24,7 +24,7 @@ service_ports:                # optional overrides of internal ports
 min_resources:    { vcpus: 1, ram_mb: 512,  storage_gb: 8 }
 default_resources: { vcpus: 2, ram_mb: 2048, storage_gb: 20 }
 license: false                # true: Windows license options are offered
-arch: [x86_64]                # host architectures the images run on
+arch: [x86_64]                # host architectures the images (below) run on
 images:                       # one entry per compatible driver
   libvirt:
     url: https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2
@@ -35,17 +35,42 @@ images:                       # one entry per compatible driver
     format: container
 params:                       # free-form, passed to the driver (TemplateSpec.params)
   os_variant: debian13
+arch_variants:                # optional: more architectures with their own images
+  arm64:
+    images:                   # replaces `images` on arm64 nodes
+      libvirt:
+        url: https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-arm64.qcow2
+        format: qcow2
+      docker-qemu:
+        url: docker://qemux/qemu-arm:latest
+        format: container
+    params:                   # merged over `params` on arm64 nodes
+      firmware: efi
+      docker_qemu.boot_image: https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-arm64.qcow2
 ```
 
-- The list of compatible drivers is the set of keys in `images`.
+- The list of compatible drivers is the set of keys in `images` (plus those of all `arch_variants`).
 - `params` are passed through as strings.
+
+## Architectures
+
+Nodes report their architecture as `x86_64` or `arm64`. A template runs on:
+
+- every architecture in `arch`, with the top-level `images` and `params`. Use this for images that work on several architectures, e.g. multi-arch container images (`docker://`, `incus:`), so `arch: [arm64, x86_64]` with one image is fine there;
+- every key of `arch_variants`, with that variant's own `images`. The variant's `images` **replace** the top-level ones (a driver missing in the variant isn't offered on that architecture), and its `params` are **merged over** the top-level `params` (e.g. a different `docker_qemu.boot_image`).
+
+An architecture must not be in both `arch` and `arch_variants`. The dashboard only places a device on a node whose architecture has an image for the chosen driver, and sends the agent the image and params of the node's architecture. Nodes that don't report an architecture (old agents) get the top-level images.
+
+Backwards compatibility: `arch_variants` is additive. Dashboards that don't know it ignore the field and only see the top-level `arch` / `images`, so they never send an x86_64 image to an arm64 node. Keep the existing x86_64 images at the top level and add other architectures as variants.
+
+ARM64 conventions: VMs boot with UEFI (`firmware: efi`, the only option on arm64), docker-qemu uses `docker://qemux/qemu-arm` (ARM guests) instead of `qemux/qemu`, and Windows on ARM would use `dockurr/windows-arm`.
 
 ## Formats and special cases
 
 - `format`: `qcow2`, `raw`, `img`, `iso`, `container` (docker images and lxc/incus images), `oci` (orchard/tart), `none` (usb-phone).
 - `usb-phone` templates use `url: ""` and `format: none`; templates with the `phone` profile may have empty `supported_services` and zero resources.
 - `https://` images ending in `.zip`, `.tar.xz`, `.tar.gz`, `.xz` or `.gz` are unpacked by the agent (zip/tar: the largest file is the disk image; `sha256` refers to the archive).
-- Validation rules (enforced by `cmd/catalog`): RDP/VNC only for `linux`, `windows`, `macos`, `chromeos` and `browser`; the readiness service must be in `supported_services`; each driver only runs certain families (libvirt: linux, windows, chromeos; docker-qemu: linux, windows; lxc: linux; android: android; orchard: macos; usb-phone: android, ios; browser: browser).
+- Validation rules (enforced by `cmd/catalog`): RDP/VNC only for `linux`, `bsd`, `windows`, `macos`, `chromeos` and `browser`; the readiness service must be in `supported_services`; each driver only runs certain families (libvirt: linux, bsd, windows, chromeos; docker-qemu: linux, bsd, windows; lxc: linux; android: android; orchard: macos; usb-phone: android, ios; browser: browser). The same rules apply to the images of every `arch_variants` entry.
 - Guest profile `none`: the image is used as it is, without a seed (ChromeOS, browsers).
 
 ## Known params
@@ -93,11 +118,32 @@ Cuttlefish templates use `images.android.url: local:<dir>` (format `dir`): a dir
 
 | Profile | Used for | How the agent provisions |
 |---|---|---|
-| `cloud-init` | Linux VMs and containers | NoCloud seed (ISO labeled `cidata`, or Incus `cloud-init.*` config): hostname, `default_user` with password, SSH keys, enable password SSH login |
+| `cloud-init` | Linux VMs and containers, FreeBSD | NoCloud seed (ISO labeled `cidata`, or Incus `cloud-init.*` config): hostname, `default_user` with password, SSH keys, enable password SSH login. FreeBSD (family `bsd`) reads it with **nuageinit** from the base system, which supports a subset of cloud-config (see below) |
+| `openbsd` | OpenBSD | ISO labeled `tbseed` with plain files, read on boot by `tossbox-firstboot` baked into the image (`packer/openbsd`), see below |
 | `cloudbase-init` | Windows | Same NoCloud `cidata` ISO, read by **cloudbase-init** that is preinstalled in the golden image. User data is a PowerShell script (`#ps1_sysnative`): set the password, product key + activation, enable RDP with NLA and OpenSSH |
 | `android` | redroid / Cuttlefish | adb settings after boot |
 | `tart` | macOS via Orchard | Orchard VM spec + SSH (password change via SSH after boot) |
 | `phone` | physical phones | reset + setup flow of the usb-phone driver |
+
+### cloud-init on FreeBSD (family `bsd`)
+
+The official `BASIC-CLOUDINIT` images run **nuageinit** (FreeBSD 14.1+), which understands `hostname`, `users` (`name`, `passwd`/`plain_text_passwd`, `ssh_authorized_keys`, `shell`, `groups`, `sudo`, `doas`), `chpasswd`, `ssh_pwauth`, `ssh_authorized_keys`, `packages` (installed with `pkg`), `write_files` and `runcmd`. There is no systemd, bash or sudo in the base system, so the agent builds the seed for `family: bsd` slightly differently from Linux: shell `/bin/sh`, `sudo` (and `rsync`) as packages, sshd restarted with `service sshd restart`, `cloudinit.script` run with `/bin/sh`. Images that are `.qcow2.xz` are unpacked by the agent.
+
+### `openbsd` profile
+
+OpenBSD has no cloud-init. The image built with `packer/openbsd` contains `/usr/local/libexec/tossbox-firstboot`, run from `/etc/rc.local` on every boot. It mounts the first CD (`cd0`/`cd1`, ISO 9660) that contains a file `instance_id` and, when the instance id differs from the last one applied (`/var/db/tossbox-instance-id`), applies it. The agent writes an ISO 9660 image with volume label `tbseed` and these plain-text files (names lowercase, no extension except `setup.sh`):
+
+| File | Content |
+|---|---|
+| `instance_id` | device id (one line) |
+| `hostname` | host name (one line) |
+| `user` | `default_user` (one line) |
+| `password` | the device password (one line, plain text like the cloud-init seed; hashed in the guest with `encrypt`) |
+| `ssh_keys` | SSH public keys, one per line (optional) |
+| `packages` | packages for `pkg_add`, whitespace separated (optional, from `cloudinit.packages`) |
+| `setup.sh` | script run once as root with `/bin/sh`, output in `/var/log/tossbox-setup.log` (optional, from `cloudinit.script`) |
+
+The guest creates the user (group `wheel`, shell `/bin/ksh`), sets the password and SSH keys, allows `doas` for `wheel` without a password, sets the host name, installs the packages, runs the script and enables password SSH logins. SSH host keys are generated per device on first boot (the image ships without them). Nothing in the files is evaluated as shell code except `setup.sh`.
 
 ## Default internal service ports
 

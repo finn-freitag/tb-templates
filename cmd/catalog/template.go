@@ -48,13 +48,57 @@ type Template struct {
 	Arch              []string          `yaml:"arch" json:"arch"`
 	Images            map[string]Image  `yaml:"images" json:"images"`
 	Params            map[string]string `yaml:"params,omitempty" json:"params,omitempty"`
+	// ArchVariants adds architectures with their own images (and param
+	// overrides). The top-level arch/images/params stay the default, so
+	// consumers that don't know arch_variants only see the default archs.
+	ArchVariants map[string]ArchVariant `yaml:"arch_variants,omitempty" json:"arch_variants,omitempty"`
+}
+
+// ArchVariant holds the images of one additional architecture.
+type ArchVariant struct {
+	// Images replace the top-level images on this architecture: the drivers
+	// offered there are exactly the keys of this map.
+	Images map[string]Image `yaml:"images" json:"images"`
+	// Params are merged over the top-level params on this architecture.
+	Params map[string]string `yaml:"params,omitempty" json:"params,omitempty"`
+}
+
+// Archs returns all architectures of the template: arch plus the
+// arch_variants keys, sorted.
+func (t *Template) Archs() []string {
+	out := slices.Clone(t.Arch)
+	for a := range t.ArchVariants {
+		if !slices.Contains(out, a) {
+			out = append(out, a)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// Drivers returns the drivers of the template on any architecture, sorted.
+func (t *Template) Drivers() []string {
+	var out []string
+	add := func(m map[string]Image) {
+		for d := range m {
+			if !slices.Contains(out, d) {
+				out = append(out, d)
+			}
+		}
+	}
+	add(t.Images)
+	for _, v := range t.ArchVariants {
+		add(v.Images)
+	}
+	sort.Strings(out)
+	return out
 }
 
 var (
 	idRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)
 
-	families  = []string{"linux", "windows", "android", "macos", "ios", "chromeos", "browser"}
-	profiles  = []string{"cloud-init", "cloudbase-init", "android", "tart", "phone", "none"}
+	families  = []string{"linux", "bsd", "windows", "android", "macos", "ios", "chromeos", "browser"}
+	profiles  = []string{"cloud-init", "cloudbase-init", "openbsd", "android", "tart", "phone", "none"}
 	readiness = []string{"ssh", "rdp", "adb", "vnc", "http", "https", "none"}
 	services  = []string{"ssh", "rdp", "vnc", "adb", "http", "https"}
 	arches    = []string{"x86_64", "arm64"}
@@ -74,6 +118,7 @@ var (
 	// Drivers each family may run on.
 	familyDrivers = map[string][]string{
 		"linux":   {"libvirt", "docker-qemu", "lxc"},
+		"bsd":     {"libvirt", "docker-qemu"},
 		"windows": {"libvirt", "docker-qemu"},
 		"android": {"android", "libvirt", "usb-phone"},
 		"macos":   {"orchard"},
@@ -85,8 +130,12 @@ var (
 
 	// Families each guest profile is valid for.
 	profileFamilies = map[string][]string{
-		"cloud-init":     {"linux"},
+		// FreeBSD: nuageinit (base system) reads the same NoCloud seed.
+		"cloud-init":     {"linux", "bsd"},
 		"cloudbase-init": {"windows"},
+		// OpenBSD: the tossbox-firstboot script baked into the image reads
+		// a "tbseed" ISO (see docs/FORMAT.md and packer/openbsd).
+		"openbsd": {"bsd"},
 		"android":        {"android"},
 		"tart":           {"macos", "ios"},
 		"phone":          {"android", "ios"},
@@ -158,7 +207,7 @@ func (t *Template) Validate() error {
 			add("duplicate service %q", s)
 		}
 		seen[s] = true
-		if slices.Contains(desktopServices, s) && !slices.Contains([]string{"linux", "windows", "macos", "chromeos", "browser"}, t.Family) {
+		if slices.Contains(desktopServices, s) && !slices.Contains([]string{"linux", "bsd", "windows", "macos", "chromeos", "browser"}, t.Family) {
 			add("service %q is only valid for desktop families", s)
 		}
 		if s == "adb" && t.Family != "android" {
@@ -189,30 +238,19 @@ func (t *Template) Validate() error {
 	if len(t.Images) == 0 {
 		add("images must contain at least one driver")
 	}
-	resourceBased := false
-	for d, img := range t.Images {
-		allowed, ok := driverSchemes[d]
-		if !ok {
-			add("images: unknown driver %q", d)
-			continue
+	resourceBased := t.validateImages("images", t.Images, add)
+	for a, v := range t.ArchVariants {
+		if !slices.Contains(arches, a) {
+			add("arch_variants: arch %q must be one of %v", a, arches)
 		}
-		if d != "usb-phone" {
+		if slices.Contains(t.Arch, a) {
+			add("arch_variants: %q is already in arch (the top-level images run there)", a)
+		}
+		if len(v.Images) == 0 {
+			add("arch_variants.%s: images must contain at least one driver", a)
+		}
+		if t.validateImages("arch_variants."+a+".images", v.Images, add) {
 			resourceBased = true
-		}
-		if fam, ok := familyDrivers[t.Family]; ok && !slices.Contains(fam, d) {
-			add("images: driver %q cannot run family %q", d, t.Family)
-		}
-		sc := scheme(img.URL)
-		if !slices.Contains(allowed, sc) {
-			add("images.%s: url %q has scheme %q, allowed: %q", d, img.URL, sc, allowed)
-		}
-		if !slices.Contains(formats, img.Format) {
-			add("images.%s: format %q must be one of %v", d, img.Format, formats)
-		}
-		if img.SHA256 != "" {
-			if b, err := hex.DecodeString(img.SHA256); err != nil || len(b) != 32 {
-				add("images.%s: sha256 must be 64 hex characters", d)
-			}
 		}
 	}
 
@@ -236,6 +274,38 @@ func (t *Template) Validate() error {
 		add("license is only valid for family windows")
 	}
 	return errors.Join(errs...)
+}
+
+// validateImages checks one driver -> image map and reports whether it has a
+// resource-based (not usb-phone) driver.
+func (t *Template) validateImages(field string, images map[string]Image, add func(string, ...any)) bool {
+	resourceBased := false
+	for d, img := range images {
+		allowed, ok := driverSchemes[d]
+		if !ok {
+			add("%s: unknown driver %q", field, d)
+			continue
+		}
+		if d != "usb-phone" {
+			resourceBased = true
+		}
+		if fam, ok := familyDrivers[t.Family]; ok && !slices.Contains(fam, d) {
+			add("%s: driver %q cannot run family %q", field, d, t.Family)
+		}
+		sc := scheme(img.URL)
+		if !slices.Contains(allowed, sc) {
+			add("%s.%s: url %q has scheme %q, allowed: %q", field, d, img.URL, sc, allowed)
+		}
+		if !slices.Contains(formats, img.Format) {
+			add("%s.%s: format %q must be one of %v", field, d, img.Format, formats)
+		}
+		if img.SHA256 != "" {
+			if b, err := hex.DecodeString(img.SHA256); err != nil || len(b) != 32 {
+				add("%s.%s: sha256 must be 64 hex characters", field, d)
+			}
+		}
+	}
+	return resourceBased
 }
 
 // LoadDir reads and validates all templates/*.yaml files in dir.

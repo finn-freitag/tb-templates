@@ -70,6 +70,74 @@ func TestParseInvalid(t *testing.T) {
 	}
 }
 
+const archVariants = `
+arch_variants:
+  arm64:
+    images:
+      libvirt:
+        url: https://example.org/debian-arm64.qcow2
+        format: qcow2
+    params:
+      firmware: efi
+`
+
+func TestArchVariants(t *testing.T) {
+	tpl, err := parse([]byte(validLinux + archVariants))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := tpl.Archs(); strings.Join(got, ",") != "arm64,x86_64" {
+		t.Fatalf("archs %v", got)
+	}
+	if tpl.ArchVariants["arm64"].Images["libvirt"].URL != "https://example.org/debian-arm64.qcow2" || tpl.ArchVariants["arm64"].Params["firmware"] != "efi" {
+		t.Fatalf("unexpected variant %+v", tpl.ArchVariants)
+	}
+	if got := tpl.Drivers(); strings.Join(got, ",") != "libvirt" {
+		t.Fatalf("drivers %v", got)
+	}
+}
+
+func TestArchVariantsInvalid(t *testing.T) {
+	cases := map[string]struct{ from, to, want string }{
+		"unknown arch":   {"  arm64:", "  riscv64:", "riscv64"},
+		"duplicate arch": {"  arm64:", "  x86_64:", "already in arch"},
+		"bad driver":     {"      libvirt:", "      orchard:", "arch_variants.arm64.images: driver \"orchard\" cannot run family"},
+		"bad scheme":     {"https://example.org/debian-arm64.qcow2", "ftp://x", "arch_variants.arm64.images.libvirt: url"},
+		"no images":      {"    images:\n      libvirt:\n        url: https://example.org/debian-arm64.qcow2\n        format: qcow2\n", "    images: {}\n", "at least one driver"},
+		"unknown field":  {"    params:", "    foo: bar\n    params:", "foo"},
+	}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			src := strings.Replace(validLinux+archVariants, c.from, c.to, 1)
+			if src == validLinux+archVariants {
+				t.Fatalf("replacement %q not applied", c.from)
+			}
+			_, err := parse([]byte(src))
+			if err == nil || !strings.Contains(err.Error(), c.want) {
+				t.Fatalf("want error containing %q, got %v", c.want, err)
+			}
+		})
+	}
+}
+
+func TestBSDFamily(t *testing.T) {
+	src := strings.NewReplacer("family: linux", "family: bsd", "id: debian-13", "id: freebsd-15").Replace(validLinux)
+	if _, err := parse([]byte(src)); err != nil {
+		t.Fatal(err)
+	}
+	src = strings.Replace(src, "guest_profile: cloud-init", "guest_profile: openbsd", 1)
+	if _, err := parse([]byte(src)); err != nil {
+		t.Fatal(err)
+	}
+	// The openbsd profile is BSD only, lxc can't run BSD.
+	if _, err := parse([]byte(strings.Replace(validLinux, "guest_profile: cloud-init", "guest_profile: openbsd", 1))); err == nil {
+		t.Fatal("openbsd profile accepted for linux")
+	}
+	if _, err := parse([]byte(strings.Replace(src, "libvirt:", "lxc:", 1))); err == nil {
+		t.Fatal("lxc accepted for bsd")
+	}
+}
+
 func TestPhoneTemplateNoResources(t *testing.T) {
 	src := `id: iphone
 name: iPhone
