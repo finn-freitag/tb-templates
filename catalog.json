@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-22T23:11:37Z",
+  "generated_at": "2026-12-14T01:22:21Z",
   "templates": [
     {
       "id": "almalinux-10",
@@ -45,6 +45,24 @@
       "params": {
         "docker_qemu.boot_image": "https://repo.almalinux.org/almalinux/10/cloud/x86_64/images/AlmaLinux-10-GenericCloud-latest.x86_64.qcow2",
         "os_variant": "almalinux10"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "docker-qemu": {
+              "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "libvirt": {
+              "url": "https://repo.almalinux.org/almalinux/10/cloud/aarch64/images/AlmaLinux-10-GenericCloud-latest.aarch64.qcow2",
+              "format": "qcow2"
+            }
+          },
+          "params": {
+            "docker_qemu.boot_image": "https://repo.almalinux.org/almalinux/10/cloud/aarch64/images/AlmaLinux-10-GenericCloud-latest.aarch64.qcow2",
+            "firmware": "efi"
+          }
+        }
       }
     },
     {
@@ -470,6 +488,24 @@
       "params": {
         "docker_qemu.boot_image": "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-amd64.qcow2",
         "os_variant": "debian12"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "docker-qemu": {
+              "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "libvirt": {
+              "url": "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-arm64.qcow2",
+              "format": "qcow2"
+            }
+          },
+          "params": {
+            "docker_qemu.boot_image": "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-arm64.qcow2",
+            "firmware": "efi"
+          }
+        }
       }
     },
     {
@@ -515,6 +551,24 @@
       "params": {
         "docker_qemu.boot_image": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2",
         "os_variant": "debian13"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "docker-qemu": {
+              "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "libvirt": {
+              "url": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-arm64.qcow2",
+              "format": "qcow2"
+            }
+          },
+          "params": {
+            "docker_qemu.boot_image": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-arm64.qcow2",
+            "firmware": "efi"
+          }
+        }
       }
     },
     {
@@ -563,6 +617,24 @@
         "cloudinit.script": "set -eux\nU=$(id -nu 1000)\n# Desktop session for RDP logins (X11; xrdp has no Wayland support).\ncat > /home/$U/.xsession <<'X'\nexport XDG_CURRENT_DESKTOP=GNOME\nexport XDG_SESSION_TYPE=x11\nexec gnome-session\nX\nchown $U: /home/$U/.xsession\ncp /home/$U/.xsession /etc/skel/.xsession\nadduser xrdp ssl-cert\n# No password prompts for colour profiles / repo refresh inside RDP sessions.\nmkdir -p /etc/polkit-1/rules.d\ncat > /etc/polkit-1/rules.d/45-tossbox-desktop.rules <<'X'\npolkit.addRule(function(action, subject) {\n  if (action.id.indexOf(\"org.freedesktop.color-manager.\") === 0 ||\n      action.id === \"org.freedesktop.packagekit.system-sources-refresh\") {\n    return polkit.Result.YES;\n  }\n});\nX\nsystemctl enable xrdp\nsystemctl restart xrdp\n",
         "docker_qemu.boot_image": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2",
         "os_variant": "debian13"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "docker-qemu": {
+              "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "libvirt": {
+              "url": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-arm64.qcow2",
+              "format": "qcow2"
+            }
+          },
+          "params": {
+            "docker_qemu.boot_image": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-arm64.qcow2",
+            "firmware": "efi"
+          }
+        }
       }
     },
     {
@@ -611,6 +683,24 @@
         "cloudinit.script": "set -eux\nU=$(id -nu 1000)\n# Desktop session for RDP logins (X11; xrdp has no Wayland support).\ncat > /home/$U/.xsession <<'X'\nexport XDG_CURRENT_DESKTOP=KDE\nexport XDG_SESSION_TYPE=x11\nexec startplasma-x11\nX\nchown $U: /home/$U/.xsession\ncp /home/$U/.xsession /etc/skel/.xsession\nadduser xrdp ssl-cert\n# No password prompts for colour profiles / repo refresh inside RDP sessions.\nmkdir -p /etc/polkit-1/rules.d\ncat > /etc/polkit-1/rules.d/45-tossbox-desktop.rules <<'X'\npolkit.addRule(function(action, subject) {\n  if (action.id.indexOf(\"org.freedesktop.color-manager.\") === 0 ||\n      action.id === \"org.freedesktop.packagekit.system-sources-refresh\") {\n    return polkit.Result.YES;\n  }\n});\nX\nsystemctl enable xrdp\nsystemctl restart xrdp\n",
         "docker_qemu.boot_image": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2",
         "os_variant": "debian13"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "docker-qemu": {
+              "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "libvirt": {
+              "url": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-arm64.qcow2",
+              "format": "qcow2"
+            }
+          },
+          "params": {
+            "docker_qemu.boot_image": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-arm64.qcow2",
+            "firmware": "efi"
+          }
+        }
       }
     },
     {
@@ -656,6 +746,24 @@
       "params": {
         "docker_qemu.boot_image": "https://download.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2",
         "os_variant": "fedora-unknown"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "docker-qemu": {
+              "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "libvirt": {
+              "url": "https://download.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/aarch64/images/Fedora-Cloud-Base-Generic-45-1.4.aarch64.qcow2",
+              "format": "qcow2"
+            }
+          },
+          "params": {
+            "docker_qemu.boot_image": "https://download.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/aarch64/images/Fedora-Cloud-Base-Generic-45-1.4.aarch64.qcow2",
+            "firmware": "efi"
+          }
+        }
       }
     },
     {
@@ -757,7 +865,6 @@
       },
       "license": false,
       "arch": [
-        "arm64",
         "x86_64"
       ],
       "images": {
@@ -1043,6 +1150,24 @@
       "params": {
         "docker_qemu.boot_image": "https://dl.rockylinux.org/pub/rocky/10/images/x86_64/Rocky-10-GenericCloud-Base.latest.x86_64.qcow2",
         "os_variant": "rocky10"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "docker-qemu": {
+              "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "libvirt": {
+              "url": "https://dl.rockylinux.org/pub/rocky/10/images/aarch64/Rocky-10-GenericCloud-Base.latest.aarch64.qcow2",
+              "format": "qcow2"
+            }
+          },
+          "params": {
+            "docker_qemu.boot_image": "https://dl.rockylinux.org/pub/rocky/10/images/aarch64/Rocky-10-GenericCloud-Base.latest.aarch64.qcow2",
+            "firmware": "efi"
+          }
+        }
       }
     },
     {
@@ -1088,6 +1213,24 @@
       "params": {
         "docker_qemu.boot_image": "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img",
         "os_variant": "ubuntu24.04"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "docker-qemu": {
+              "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "libvirt": {
+              "url": "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-arm64.img",
+              "format": "qcow2"
+            }
+          },
+          "params": {
+            "docker_qemu.boot_image": "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-arm64.img",
+            "firmware": "efi"
+          }
+        }
       }
     },
     {
@@ -1133,6 +1276,24 @@
       "params": {
         "docker_qemu.boot_image": "https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img",
         "os_variant": "ubuntu26.04"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "docker-qemu": {
+              "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "libvirt": {
+              "url": "https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-arm64.img",
+              "format": "qcow2"
+            }
+          },
+          "params": {
+            "docker_qemu.boot_image": "https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-arm64.img",
+            "firmware": "efi"
+          }
+        }
       }
     },
     {

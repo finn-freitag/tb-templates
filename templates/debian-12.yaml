@@ -23,3 +23,17 @@ params:
   os_variant: debian12
   # docker-qemu: cloud image booted by qemux/qemu (per-device copy mounted as /boot.<ext>, plus the cidata seed ISO).
   docker_qemu.boot_image: https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-amd64.qcow2
+arch_variants:
+  # 64-bit ARM nodes: the arm64 cloud image (UEFI boot); docker-qemu uses the
+  # qemux ARM64 container.
+  arm64:
+    images:
+      libvirt:
+        url: https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-arm64.qcow2
+        format: qcow2
+      docker-qemu:
+        url: docker://qemux/qemu-arm:latest
+        format: container
+    params:
+      firmware: efi
+      docker_qemu.boot_image: https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-arm64.qcow2

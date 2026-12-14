@@ -11,7 +11,7 @@ supported_services: [ssh, http, https]
 min_resources: { vcpus: 1, ram_mb: 128, storage_gb: 2 }
 default_resources: { vcpus: 1, ram_mb: 1024, storage_gb: 10 }
 license: false
-arch: [arm64, x86_64]
+arch: [x86_64]                 # images.linuxcontainers.org has Arch Linux for amd64 only
 images:
   lxc:
     url: incus:images:archlinux/current/cloud
