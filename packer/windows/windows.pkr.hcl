@@ -18,12 +18,17 @@ packer {
 
 variable "image_name" {
   type        = string
-  description = "Output file name without extension; must match the local: file in the template (windows-11-pro, windows-server-2025)."
+  description = "Output file name without extension; must match the local: file in the template (windows-10-pro, windows-11-pro, windows-server-2022, windows-server-2025)."
 }
 
 variable "windows_image" {
   type        = string
   description = "Name of the image inside install.wim, e.g. \"Windows 11 Pro\" or \"Windows Server 2025 Standard (Desktop Experience)\"."
+}
+
+variable "virtio_os" {
+  type        = string
+  description = "virtio-win driver directory for this Windows version (w10, w11, 2k22, 2k25)."
 }
 
 variable "product_key" {
@@ -124,6 +129,7 @@ source "qemu" "windows" {
   cd_content = {
     "autounattend.xml" = templatefile("${path.root}/autounattend.xml.pkrtpl", {
       windows_image  = var.windows_image
+      virtio_os      = var.virtio_os
       product_key    = var.product_key
       build_password = var.build_password
     })

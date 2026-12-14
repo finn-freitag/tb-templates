@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Build a Windows golden image for the Tossbox libvirt driver.
 #
-#   ./build.sh <windows-11-pro|windows-server-2025> <windows.iso> [virtio-win.iso]
+#   ./build.sh <windows-10-pro|windows-11-pro|windows-server-2022|windows-server-2025> <windows.iso> [virtio-win.iso]
 #
 # Needs: packer, qemu (KVM), swtpm, xorriso, OVMF/edk2 firmware.
 # On NixOS:  NIXPKGS_ALLOW_UNFREE=1 nix-shell ../../shell.nix --arg withPacker true
 set -euo pipefail
 cd "$(dirname "$0")"
 
-name=${1:?usage: $0 <windows-11-pro|windows-server-2025> <windows.iso> [virtio-win.iso]}
+name=${1:?usage: $0 <windows-10-pro|windows-11-pro|windows-server-2022|windows-server-2025> <windows.iso> [virtio-win.iso]}
 iso=${2:?missing Windows ISO}
 virtio_iso=${3:-}
 vars="$name.pkrvars.hcl"

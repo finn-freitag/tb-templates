@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-14T01:22:21Z",
+  "generated_at": "2026-12-14T01:24:13Z",
   "templates": [
     {
       "id": "almalinux-10",
@@ -1297,6 +1297,54 @@
       }
     },
     {
+      "id": "windows-10-pro",
+      "name": "Windows 10 Pro (22H2)",
+      "description": "Windows 10 Pro 22H2 (out of support since October 2025, for legacy testing). libvirt uses a golden image from packer/windows; docker-qemu installs unattended via dockur/windows",
+      "version": "1",
+      "family": "windows",
+      "icon": "windows",
+      "guest_profile": "cloudbase-init",
+      "readiness": "rdp",
+      "default_user": "tossbox",
+      "supported_services": [
+        "rdp",
+        "ssh",
+        "vnc",
+        "http",
+        "https"
+      ],
+      "min_resources": {
+        "vcpus": 2,
+        "ram_mb": 2048,
+        "storage_gb": 64
+      },
+      "default_resources": {
+        "vcpus": 4,
+        "ram_mb": 8192,
+        "storage_gb": 80
+      },
+      "license": true,
+      "arch": [
+        "x86_64"
+      ],
+      "images": {
+        "docker-qemu": {
+          "url": "docker://dockurr/windows:latest",
+          "format": "container"
+        },
+        "libvirt": {
+          "url": "local:windows-10-pro.qcow2",
+          "format": "qcow2"
+        }
+      },
+      "params": {
+        "docker_qemu.version": "10",
+        "os_variant": "win10",
+        "secure_boot": "true",
+        "tpm": "false"
+      }
+    },
+    {
       "id": "windows-11-pro",
       "name": "Windows 11 Pro",
       "description": "Windows 11 Pro. libvirt uses a golden image from packer/windows; docker-qemu installs unattended via dockur/windows",
@@ -1340,6 +1388,54 @@
       "params": {
         "docker_qemu.version": "11",
         "os_variant": "win11",
+        "secure_boot": "true",
+        "tpm": "true"
+      }
+    },
+    {
+      "id": "windows-server-2022",
+      "name": "Windows Server 2022",
+      "description": "Windows Server 2022 Standard (Desktop Experience). libvirt uses a golden image from packer/windows; docker-qemu installs unattended via dockur/windows",
+      "version": "1",
+      "family": "windows",
+      "icon": "windows",
+      "guest_profile": "cloudbase-init",
+      "readiness": "rdp",
+      "default_user": "tossbox",
+      "supported_services": [
+        "rdp",
+        "ssh",
+        "vnc",
+        "http",
+        "https"
+      ],
+      "min_resources": {
+        "vcpus": 2,
+        "ram_mb": 4096,
+        "storage_gb": 64
+      },
+      "default_resources": {
+        "vcpus": 4,
+        "ram_mb": 8192,
+        "storage_gb": 80
+      },
+      "license": true,
+      "arch": [
+        "x86_64"
+      ],
+      "images": {
+        "docker-qemu": {
+          "url": "docker://dockurr/windows:latest",
+          "format": "container"
+        },
+        "libvirt": {
+          "url": "local:windows-server-2022.qcow2",
+          "format": "qcow2"
+        }
+      },
+      "params": {
+        "docker_qemu.version": "2022",
+        "os_variant": "win2k22",
         "secure_boot": "true",
         "tpm": "true"
       }

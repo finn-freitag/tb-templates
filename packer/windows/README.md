@@ -1,6 +1,6 @@
 # Windows golden images
 
-The `libvirt` Windows templates (`windows-11-pro`, `windows-server-2025`) use `local:` images: a sysprepped qcow2 that you build once with Packer and copy to every libvirt node. Windows images can't be distributed publicly because of licensing, so they aren't downloaded automatically.
+The `libvirt` Windows templates (`windows-10-pro`, `windows-11-pro`, `windows-server-2022`, `windows-server-2025`) use `local:` images: a sysprepped qcow2 that you build once with Packer and copy to every libvirt node. Windows images can't be distributed publicly because of licensing, so they aren't downloaded automatically.
 
 The `docker-qemu` variants of the same templates don't need this. They use [dockur/windows](https://github.com/dockur/windows), which installs Windows from Microsoft's ISO on first start (slow, 10–20 min per device).
 
@@ -26,7 +26,7 @@ On NixOS (Packer is unfree in nixpkgs):
 NIXPKGS_ALLOW_UNFREE=1 nix-shell ../../shell.nix --arg withPacker true
 ```
 
-Get the ISO from Microsoft (Windows 11 multi-edition ISO, or the Windows Server 2025 evaluation ISO), then:
+Get the ISO from Microsoft (Windows 10 22H2 / Windows 11 multi-edition ISO, or the Windows Server 2022 / 2025 evaluation ISO), then:
 
 ```bash
 ./build.sh windows-11-pro ~/Downloads/Win11_25H2_English_x64.iso
@@ -35,6 +35,10 @@ Get the ISO from Microsoft (Windows 11 multi-edition ISO, or the Windows Server 
 ```bash
 ./build.sh windows-server-2025 ~/Downloads/WindowsServer2025_x64_EN_Eval.iso
 ```
+
+The same works for `windows-10-pro` (Windows 10 22H2 ISO) and `windows-server-2022`. Windows 10 and Server 2022 don't need a TPM; the build still provides one, and the `windows-10-pro` template starts devices without a vTPM (`tpm: "false"`).
+
+If `windows_image` doesn't match a name inside the ISO's `install.wim` (evaluation ISOs sometimes name it e.g. `Windows Server 2022 Standard Evaluation (Desktop Experience)`), override it: `PACKER_EXTRA_ARGS='-var windows_image="..."'`. List the names with `wiminfo sources/install.wim` (wimtools).
 
 Optional third argument: a local `virtio-win.iso` (otherwise the current stable one is downloaded into `build/`). The firmware is detected automatically; override with `OVMF_CODE=... OVMF_VARS=...`. Extra Packer flags: `PACKER_EXTRA_ARGS="-var headless=false"` to watch the install over VNC.
 
@@ -62,7 +66,7 @@ scp output/windows-11-pro/windows-11-pro.qcow2 homelab:/var/lib/tb-agent/images/
 |---|---|
 | `windows.pkr.hcl` | Packer template (QEMU builder, UEFI + vTPM, WinRM) |
 | `autounattend.xml.pkrtpl` | Install-time answer file (disk layout, VirtIO drivers, build account) |
-| `*.pkrvars.hcl` | Per-edition variables (`image_name`, `windows_image`, setup key) |
+| `*.pkrvars.hcl` | Per-edition variables (`image_name`, `windows_image`, `virtio_os` driver directory, setup key) |
 | `scripts/*.ps1` | Build steps: WinRM, VirtIO, RDP, OpenSSH, cloudbase-init, cleanup, sysprep |
 | `scripts/cloudbase-init*.conf` | cloudbase-init configuration (NoCloud metadata service, plugins) |
 | `build.sh` | Wrapper: downloads/extracts virtio-win, finds firmware, runs Packer |
