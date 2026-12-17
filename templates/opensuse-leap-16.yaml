@@ -16,6 +16,9 @@ images:
   libvirt:
     url: https://download.opensuse.org/distribution/leap/16.0/appliances/Leap-16.0-Minimal-VM.x86_64-Cloud.qcow2
     format: qcow2
+  incus-vm:
+    url: incus:images:opensuse/16.0/cloud
+    format: container
   docker-qemu:
     url: docker://qemux/qemu:latest
     format: container
@@ -28,6 +31,9 @@ arch_variants:
       libvirt:
         url: https://download.opensuse.org/distribution/leap/16.0/appliances/Leap-16.0-Minimal-VM.aarch64-Cloud.qcow2
         format: qcow2
+      incus-vm:
+        url: incus:images:opensuse/16.0/cloud
+        format: container
       docker-qemu:
         url: docker://qemux/qemu-arm:latest
         format: container

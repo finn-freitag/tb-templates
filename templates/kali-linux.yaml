@@ -17,13 +17,19 @@ images:
   # tar.xz with a sparse disk.raw; the agent unpacks it once. Kali has no
   # stable "latest" file name, so the release is pinned (bump with each
   # Kali release, checksums from .../kali-<ver>/SHA256SUMS).
-  # docker-qemu isn't offered: its boot image would be mounted as qcow2.
+  # docker-qemu boots the same raw disk (the agent detects the format of the
+  # unpacked image and mounts it as /boot.img).
   libvirt:
     url: https://kali.download/cloud-images/kali-2026.3/kali-linux-2026.3-cloud-genericcloud-amd64.tar.xz
     format: raw
     sha256: 087a9c43b6082b0a6aae666debe26c9edf6e3960a90952fc94720e755d628e58
+  docker-qemu:
+    url: docker://qemux/qemu:latest
+    format: container
 params:
   os_variant: debian13
+  docker_qemu.boot_image: https://kali.download/cloud-images/kali-2026.3/kali-linux-2026.3-cloud-genericcloud-amd64.tar.xz
+  docker_qemu.boot_image_sha256: 087a9c43b6082b0a6aae666debe26c9edf6e3960a90952fc94720e755d628e58
 arch_variants:
   arm64:
     images:
@@ -31,5 +37,10 @@ arch_variants:
         url: https://kali.download/cloud-images/kali-2026.3/kali-linux-2026.3-cloud-genericcloud-arm64.tar.xz
         format: raw
         sha256: 99710b573bf64fb6d995fac564923c1d24881cad6a2002ea9c88f4fb48cf78af
+      docker-qemu:
+        url: docker://qemux/qemu-arm:latest
+        format: container
     params:
       firmware: efi
+      docker_qemu.boot_image: https://kali.download/cloud-images/kali-2026.3/kali-linux-2026.3-cloud-genericcloud-arm64.tar.xz
+      docker_qemu.boot_image_sha256: 99710b573bf64fb6d995fac564923c1d24881cad6a2002ea9c88f4fb48cf78af

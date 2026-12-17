@@ -67,10 +67,10 @@ ARM64 conventions: VMs boot with UEFI (`firmware: efi`, the only option on arm64
 
 ## Formats and special cases
 
-- `format`: `qcow2`, `raw`, `img`, `iso`, `container` (docker images and lxc/incus images), `oci` (orchard/tart), `none` (usb-phone).
+- `format`: `qcow2`, `raw`, `img`, `iso`, `container` (docker images and lxc/incus-vm image server aliases), `oci` (orchard/tart), `none` (usb-phone).
 - `usb-phone` templates use `url: ""` and `format: none`; templates with the `phone` profile may have empty `supported_services` and zero resources.
 - `https://` images ending in `.zip`, `.tar.xz`, `.tar.gz`, `.xz` or `.gz` are unpacked by the agent (zip/tar: the largest file is the disk image; `sha256` refers to the archive).
-- Validation rules (enforced by `cmd/catalog`): RDP/VNC only for `linux`, `bsd`, `windows`, `macos`, `chromeos` and `browser`; the readiness service must be in `supported_services`; each driver only runs certain families (libvirt: linux, bsd, windows, chromeos; docker-qemu: linux, bsd, windows; lxc: linux; android: android; orchard: macos; usb-phone: android, ios; browser: browser). The same rules apply to the images of every `arch_variants` entry.
+- Validation rules (enforced by `cmd/catalog`): RDP/VNC only for `linux`, `bsd`, `windows`, `macos`, `chromeos` and `browser`; the readiness service must be in `supported_services`; each driver only runs certain families (libvirt: linux, bsd, windows, chromeos; docker-qemu: linux, bsd, windows; lxc: linux; incus-vm: linux; android: android; orchard: macos; usb-phone: android, ios; browser: browser). The same rules apply to the images of every `arch_variants` entry.
 - Guest profile `none`: the image is used as it is, without a seed (ChromeOS, browsers).
 
 ## Known params
@@ -80,21 +80,23 @@ Params are passed to the driver as `TemplateSpec.params`. Driver-specific keys a
 | Param | Used by | Meaning |
 |---|---|---|
 | `os_variant` | libvirt | osinfo hint |
-| `cloudinit.packages` | libvirt, docker-qemu, lxc (cloud-init profile) | extra packages installed on first boot (space or comma separated) |
-| `cloudinit.script` | libvirt, docker-qemu, lxc (cloud-init profile) | shell script run once as root after the packages; output in `/var/log/tossbox-setup.log`. Combine with `readiness: rdp` (or another service the script starts) so the device only turns ready when the script is done |
+| `cloudinit.packages` | libvirt, docker-qemu, lxc, incus-vm (cloud-init profile) | extra packages installed on first boot (space or comma separated) |
+| `cloudinit.script` | libvirt, docker-qemu, lxc, incus-vm (cloud-init profile) | shell script run once as root after the packages; output in `/var/log/tossbox-setup.log`. Combine with `readiness: rdp` (or another service the script starts) so the device only turns ready when the script is done |
 | `tpm`, `secure_boot` | libvirt (Windows) | `"true"`/`"false"` |
 | `disk_bus`, `video`, `net_model` | libvirt | disk bus (`virtio`, `sata`), video model, NIC model (`virtio`, `e1000e`) overrides |
 | `firmware` | libvirt (non-Windows) | `efi`: boot with UEFI (secure boot off); default BIOS |
 | `gpu` | dashboard | `required`: devices always get a GPU; `recommended`: GPU by default when a node offers one |
 | `browser.env.<NAME>` | browser | container environment; `{password}`, `{user}` and `{hostname}` are replaced |
 | `browser.shm_mb` | browser | `/dev/shm` size in MiB (Chromium needs ≥ 1024) |
-| `docker_qemu.boot_image` | docker-qemu (Linux) | cloud image URL (qcow2/img), fetched by the agent, booted by qemux/qemu as `/boot.<ext>` together with the cidata seed |
+| `docker_qemu.boot_image` | docker-qemu (Linux, BSD) | cloud image URL (qcow2/img/raw; archives such as `.qcow2.xz` or `.tar.xz` are unpacked and the disk format is detected), fetched by the agent, booted by qemux/qemu as `/boot.<ext>` together with the cidata seed |
 | `docker_qemu.boot_image_sha256` | docker-qemu | optional checksum of the boot image |
 | `docker_qemu.boot` | docker-qemu | qemux built-in OS name (no provisioning), only used without `boot_image` |
 | `docker_qemu.version` | docker-qemu (Windows) | dockur `VERSION` (`11`, `2025`, …) |
 | `docker_qemu.edition`, `docker_qemu.language` | docker-qemu (Windows) | dockur `EDITION`, `LANGUAGE` |
 | `docker_qemu.prepared_storage` | docker-qemu (Windows) | `local:<dir>` with an installed dockur `/storage` snapshot (skips the install; keeps the snapshot's password) |
 | `lxc.type` | lxc | `container` (default) or `virtual-machine` |
+| `incus_vm.secureboot` | incus-vm | `false` turns Secure Boot off for the VM (images whose kernel isn't signed, e.g. Arch) |
+| `incus_vm.packages` | incus-vm | like `lxc.packages` |
 | `lxc.packages` | lxc | packages cloud-init installs (space or comma separated); default `openssh-server`, since `images:` cloud variants ship without an SSH server |
 | `android.backend` | android | `redroid` or `cuttlefish` (a device param `backend` overrides it) |
 | `redroid.width`, `redroid.height`, `redroid.dpi` | android (redroid) | display size / density |
@@ -112,7 +114,8 @@ Cuttlefish templates use `images.android.url: local:<dir>` (format `dir`): a dir
 | `docker://<ref>` | container image (docker-qemu, android/redroid, browser) |
 | `local:<dir>` (format `dir`) | android/cuttlefish: image directory below `images_dir` |
 | `oci://<ref>` | OCI VM image (orchard/tart) |
-| `incus:<remote>:<alias>` | Incus/LXC image, e.g. `incus:images:debian/13/cloud` (lxc driver) |
+| `https://….qcow2` | incus-vm: plain cloud image, imported once into Incus (see tb-agent `docs/drivers/incus-vm.md`) |
+| `incus:<remote>:<alias>` | Incus/LXC image, e.g. `incus:images:debian/13/cloud` (lxc and incus-vm drivers; incus-vm picks the VM variant of the image) |
 
 ## Guest profiles
 

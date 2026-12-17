@@ -206,3 +206,20 @@ func TestRunWriteAndCheck(t *testing.T) {
 		t.Fatalf("want file name error, got %v", err)
 	}
 }
+
+func TestIncusVMImages(t *testing.T) {
+	for _, url := range []string{"incus:images:debian/13/cloud", "https://example.org/debian.qcow2"} {
+		src := strings.Replace(validLinux, "  libvirt:", "  incus-vm:\n    url: "+url+"\n    format: container\n  libvirt:", 1)
+		if _, err := parse([]byte(src)); err != nil {
+			t.Fatalf("%s: %v", url, err)
+		}
+	}
+	src := strings.Replace(validLinux, "  libvirt:", "  incus-vm:\n    url: docker://x\n    format: container\n  libvirt:", 1)
+	if _, err := parse([]byte(src)); err == nil {
+		t.Fatal("docker:// accepted for incus-vm")
+	}
+	bsd := strings.NewReplacer("family: linux", "family: bsd", "libvirt:", "incus-vm:", "https://", "incus:images:x/").Replace(validLinux)
+	if _, err := parse([]byte(bsd)); err == nil {
+		t.Fatal("incus-vm accepted for bsd")
+	}
+}
