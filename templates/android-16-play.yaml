@@ -1,0 +1,31 @@
+id: android-16-play
+name: Android 16 with Google Play
+description: The official Android Emulator with a Google Play system image (Play Store and Play Services, not rootable). Needs KVM on an x86_64 Linux node (or a macOS node for arm64); the node admin must accept the Android SDK license so the agent can download the emulator and the system image. Screen via scrcpy over ADB.
+version: "1"
+family: android
+icon: android
+guest_profile: android
+readiness: adb
+default_user: shell
+supported_services: [adb]
+min_resources: { vcpus: 2, ram_mb: 2048, storage_gb: 8 }
+default_resources: { vcpus: 4, ram_mb: 4096, storage_gb: 16 }
+license: false
+arch: [x86_64]
+images:
+  # Android SDK package, installed by the agent with the android driver's
+  # emulator backend (see tb-agent docs/drivers/android.md).
+  android:
+    url: sdk:system-images;android-36;google_apis_playstore;x86_64
+    format: dir
+arch_variants:
+  arm64:
+    images:
+      android:
+        url: sdk:system-images;android-36;google_apis_playstore;arm64-v8a
+        format: dir
+params:
+  android.backend: emulator
+  emulator.width: "1080"
+  emulator.height: "1920"
+  emulator.dpi: "420"
