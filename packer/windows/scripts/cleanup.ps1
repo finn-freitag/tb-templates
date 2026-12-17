@@ -15,6 +15,13 @@ rmdir /s /q C:\Users\packer
 rmdir /s /q C:\tossbox-build
 '@ | Set-Content -Path "$scripts\SetupComplete.cmd" -Encoding ASCII
 
+# Drop the autologon credentials and the answer files (they contain the build
+# password) now; sysprep would otherwise leave them in the generalized image.
+$wl = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon'
+Remove-ItemProperty -Path $wl -Name DefaultPassword -ErrorAction SilentlyContinue
+Set-ItemProperty -Path $wl -Name AutoAdminLogon -Value '0'
+Remove-Item -Force -ErrorAction SilentlyContinue 'C:\unattend.xml', 'C:\autounattend.xml', 'C:\Windows\Panther\unattend.xml', 'C:\Windows\Panther\autounattend.xml', 'C:\Windows\Panther\unattend\unattend.xml'
+
 Set-Service WinRM -StartupType Disabled
 Get-NetFirewallRule -DisplayName 'WinRM (Packer build)' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
 winrm set winrm/config/service '@{AllowUnencrypted="false"}' | Out-Null

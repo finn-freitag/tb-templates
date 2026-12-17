@@ -14,7 +14,7 @@ The `docker-qemu` variants of the same templates don't need this. They use [dock
 | **cloudbase-init** (NoCloud metadata) | Per-device provisioning from the agent's `cidata` ISO: hostname, user `tossbox` (Administrators), SSH keys, password + product key via user-data |
 | Sysprep (generalize + OOBE) | Every device gets a unique SID and runs setup on first boot |
 
-The temporary build account `packer` and the build's WinRM configuration are removed on each device's first boot (`C:\Windows\Setup\Scripts\SetupComplete.cmd`).
+The temporary build account `packer` and the build's WinRM configuration are removed on each device's first boot (`C:\Windows\Setup\Scripts\SetupComplete.cmd`). Its password is random per build (`build.sh` generates it; override with `PKR_VAR_build_password`), the autologon credentials and the answer files are removed before sysprep, and the Windows ISO has to come from Microsoft, so nothing public gives access to a build.
 
 ## Build
 
@@ -40,7 +40,7 @@ The same works for `windows-10-pro` (Windows 10 22H2 ISO) and `windows-server-20
 
 If `windows_image` doesn't match a name inside the ISO's `install.wim` (evaluation ISOs sometimes name it e.g. `Windows Server 2022 Standard Evaluation (Desktop Experience)`), override it: `PACKER_EXTRA_ARGS='-var windows_image="..."'`. List the names with `wiminfo sources/install.wim` (wimtools).
 
-Optional third argument: a local `virtio-win.iso` (otherwise the current stable one is downloaded into `build/`). The firmware is detected automatically; override with `OVMF_CODE=... OVMF_VARS=...`. Extra Packer flags: `PACKER_EXTRA_ARGS="-var headless=false"` to watch the install over VNC.
+Optional third argument: a local `virtio-win.iso` (otherwise a pinned virtio-win release is downloaded into `build/` and verified against a SHA-256 hard-coded in `build.sh`; virtio-win publishes no checksum, so bump version and hash together). Set `VIRTIO_WIN_SHA256` to also verify a local ISO. The firmware is detected automatically; override with `OVMF_CODE=... OVMF_VARS=...`. Extra Packer flags: `PACKER_EXTRA_ARGS="-var headless=false"` to watch the install over VNC.
 
 Result: `output/<name>/<name>.qcow2`.
 
@@ -53,6 +53,17 @@ scp output/windows-11-pro/windows-11-pro.qcow2 homelab:/var/lib/tb-agent/images/
 ```
 
 (`<data_dir>/images/`, where `data_dir` comes from the node config; default `/var/lib/tb-agent`.) The file name must match the `local:` URL in the template. Devices are created as linked clones of this file, so never modify it while devices exist. Build a new file and bump the template `version` instead.
+
+## Hyper-V (VHDX)
+
+The `hyperv` driver expects a **VHDX** (`<data_dir>/images/<name>.vhdx` on the Windows host, `url: local:<name>.vhdx` in the template), but the build produces qcow2. Convert the finished image with `qemu-img` (package `qemu-utils`) on any machine and copy the result to the Hyper-V host:
+
+```bash
+qemu-img convert -p -O vhdx -o subformat=dynamic output/windows-11-pro/windows-11-pro.qcow2 windows-11-pro.vhdx
+scp windows-11-pro.vhdx hyperv-host:'C:/ProgramData/tb-agent/images/'   # the node's <data_dir>/images/
+```
+
+The image boots on Hyper-V generation 2 VMs (UEFI): Windows brings the Hyper-V storage and network drivers itself, the VirtIO drivers just stay unused. The Windows 11 vTPM and Secure Boot are provided by Hyper-V. The same `.vhdx` can be used on every Hyper-V node; as with qcow2, devices are differencing disks of it, so never modify it while devices exist.
 
 ## Licensing
 

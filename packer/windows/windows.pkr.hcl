@@ -56,8 +56,11 @@ variable "virtio_dir" {
 variable "build_password" {
   type        = string
   sensitive   = true
-  default     = "TossboxBuild-Only-1!"
-  description = "Password of the temporary \"packer\" build account (WinRM). The account is deleted on first boot of every device."
+  description = "Password of the temporary \"packer\" build account (WinRM), random per build (build.sh generates it, or set PKR_VAR_build_password). The account is deleted on first boot of every device."
+  validation {
+    condition     = length(var.build_password) >= 12
+    error_message = "The build_password must be at least 12 characters."
+  }
 }
 
 variable "disk_size" {
