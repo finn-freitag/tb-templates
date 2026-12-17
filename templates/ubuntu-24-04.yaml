@@ -19,6 +19,12 @@ images:
   incus-vm:
     url: incus:images:ubuntu/noble/cloud
     format: container
+  proxmox:
+    url: https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img
+    format: qcow2
+  hyperv:
+    url: https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img
+    format: qcow2
   docker-qemu:
     url: docker://qemux/qemu:latest
     format: container

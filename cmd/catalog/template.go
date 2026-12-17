@@ -102,11 +102,13 @@ var (
 	readiness = []string{"ssh", "rdp", "adb", "vnc", "http", "https", "none"}
 	services  = []string{"ssh", "rdp", "vnc", "adb", "http", "https"}
 	arches    = []string{"x86_64", "arm64"}
-	formats   = []string{"qcow2", "raw", "img", "iso", "container", "oci", "dir", "none"}
+	formats   = []string{"qcow2", "raw", "img", "iso", "container", "oci", "dir", "vhdx", "none"}
 
 	// URL schemes each driver accepts.
 	driverSchemes = map[string][]string{
 		"libvirt":     {"https", "local"},
+		"proxmox":     {"https", "local"},
+		"hyperv":      {"https", "local"},
 		"docker-qemu": {"docker", "https", "local"},
 		"lxc":         {"incus"},
 		"incus-vm":    {"incus", "https"},
@@ -118,9 +120,9 @@ var (
 
 	// Drivers each family may run on.
 	familyDrivers = map[string][]string{
-		"linux":   {"libvirt", "docker-qemu", "lxc", "incus-vm"},
+		"linux":   {"libvirt", "docker-qemu", "lxc", "incus-vm", "proxmox", "hyperv"},
 		"bsd":     {"libvirt", "docker-qemu"},
-		"windows": {"libvirt", "docker-qemu"},
+		"windows": {"libvirt", "docker-qemu", "proxmox", "hyperv"},
 		"android": {"android", "libvirt", "usb-phone"},
 		"macos":   {"orchard"},
 		"ios":     {"usb-phone", "orchard"},

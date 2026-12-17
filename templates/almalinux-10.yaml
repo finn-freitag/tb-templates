@@ -19,6 +19,12 @@ images:
   incus-vm:
     url: incus:images:almalinux/10/cloud
     format: container
+  proxmox:
+    url: https://repo.almalinux.org/almalinux/10/cloud/x86_64/images/AlmaLinux-10-GenericCloud-latest.x86_64.qcow2
+    format: qcow2
+  hyperv:
+    url: https://repo.almalinux.org/almalinux/10/cloud/x86_64/images/AlmaLinux-10-GenericCloud-latest.x86_64.qcow2
+    format: qcow2
   docker-qemu:
     url: docker://qemux/qemu:latest
     format: container

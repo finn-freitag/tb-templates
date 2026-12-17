@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-14T01:33:14Z",
+  "generated_at": "2026-12-17T01:56:24Z",
   "templates": [
     {
       "id": "almalinux-10",
@@ -37,7 +37,19 @@
           "url": "docker://qemux/qemu:latest",
           "format": "container"
         },
+        "hyperv": {
+          "url": "https://repo.almalinux.org/almalinux/10/cloud/x86_64/images/AlmaLinux-10-GenericCloud-latest.x86_64.qcow2",
+          "format": "qcow2"
+        },
+        "incus-vm": {
+          "url": "incus:images:almalinux/10/cloud",
+          "format": "container"
+        },
         "libvirt": {
+          "url": "https://repo.almalinux.org/almalinux/10/cloud/x86_64/images/AlmaLinux-10-GenericCloud-latest.x86_64.qcow2",
+          "format": "qcow2"
+        },
+        "proxmox": {
           "url": "https://repo.almalinux.org/almalinux/10/cloud/x86_64/images/AlmaLinux-10-GenericCloud-latest.x86_64.qcow2",
           "format": "qcow2"
         }
@@ -61,6 +73,56 @@
           "params": {
             "docker_qemu.boot_image": "https://repo.almalinux.org/almalinux/10/cloud/aarch64/images/AlmaLinux-10-GenericCloud-latest.aarch64.qcow2",
             "firmware": "efi"
+          }
+        }
+      }
+    },
+    {
+      "id": "android-15-play",
+      "name": "Android 15 with Google Play",
+      "description": "The official Android Emulator with a Google Play system image (Play Store and Play Services, not rootable). Needs KVM on an x86_64 Linux node (or a macOS node for arm64); the node admin must accept the Android SDK license so the agent can download the emulator and the system image. Screen via scrcpy over ADB.",
+      "version": "1",
+      "family": "android",
+      "icon": "android",
+      "guest_profile": "android",
+      "readiness": "adb",
+      "default_user": "shell",
+      "supported_services": [
+        "adb"
+      ],
+      "min_resources": {
+        "vcpus": 2,
+        "ram_mb": 2048,
+        "storage_gb": 8
+      },
+      "default_resources": {
+        "vcpus": 4,
+        "ram_mb": 4096,
+        "storage_gb": 16
+      },
+      "license": false,
+      "arch": [
+        "x86_64"
+      ],
+      "images": {
+        "android": {
+          "url": "sdk:system-images;android-35;google_apis_playstore;x86_64",
+          "format": "dir"
+        }
+      },
+      "params": {
+        "android.backend": "emulator",
+        "emulator.dpi": "420",
+        "emulator.height": "1920",
+        "emulator.width": "1080"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "android": {
+              "url": "sdk:system-images;android-35;google_apis_playstore;arm64-v8a",
+              "format": "dir"
+            }
           }
         }
       }
@@ -104,6 +166,56 @@
         "redroid.dpi": "420",
         "redroid.height": "1920",
         "redroid.width": "1080"
+      }
+    },
+    {
+      "id": "android-16-play",
+      "name": "Android 16 with Google Play",
+      "description": "The official Android Emulator with a Google Play system image (Play Store and Play Services, not rootable). Needs KVM on an x86_64 Linux node (or a macOS node for arm64); the node admin must accept the Android SDK license so the agent can download the emulator and the system image. Screen via scrcpy over ADB.",
+      "version": "1",
+      "family": "android",
+      "icon": "android",
+      "guest_profile": "android",
+      "readiness": "adb",
+      "default_user": "shell",
+      "supported_services": [
+        "adb"
+      ],
+      "min_resources": {
+        "vcpus": 2,
+        "ram_mb": 2048,
+        "storage_gb": 8
+      },
+      "default_resources": {
+        "vcpus": 4,
+        "ram_mb": 4096,
+        "storage_gb": 16
+      },
+      "license": false,
+      "arch": [
+        "x86_64"
+      ],
+      "images": {
+        "android": {
+          "url": "sdk:system-images;android-36;google_apis_playstore;x86_64",
+          "format": "dir"
+        }
+      },
+      "params": {
+        "android.backend": "emulator",
+        "emulator.dpi": "420",
+        "emulator.height": "1920",
+        "emulator.width": "1080"
+      },
+      "arch_variants": {
+        "arm64": {
+          "images": {
+            "android": {
+              "url": "sdk:system-images;android-36;google_apis_playstore;arm64-v8a",
+              "format": "dir"
+            }
+          }
+        }
       }
     },
     {
@@ -254,13 +366,27 @@
           "url": "docker://qemux/qemu:latest",
           "format": "container"
         },
+        "hyperv": {
+          "url": "https://geo.mirror.pkgbuild.com/images/latest/Arch-Linux-x86_64-cloudimg.qcow2",
+          "format": "qcow2"
+        },
+        "incus-vm": {
+          "url": "incus:images:archlinux/cloud",
+          "format": "container"
+        },
         "libvirt": {
+          "url": "https://geo.mirror.pkgbuild.com/images/latest/Arch-Linux-x86_64-cloudimg.qcow2",
+          "format": "qcow2"
+        },
+        "proxmox": {
           "url": "https://geo.mirror.pkgbuild.com/images/latest/Arch-Linux-x86_64-cloudimg.qcow2",
           "format": "qcow2"
         }
       },
       "params": {
         "docker_qemu.boot_image": "https://geo.mirror.pkgbuild.com/images/latest/Arch-Linux-x86_64-cloudimg.qcow2",
+        "hyperv.secure_boot": "off",
+        "incus_vm.secureboot": "false",
         "os_variant": "archlinux"
       }
     },
@@ -480,7 +606,19 @@
           "url": "docker://qemux/qemu:latest",
           "format": "container"
         },
+        "hyperv": {
+          "url": "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-amd64.qcow2",
+          "format": "qcow2"
+        },
+        "incus-vm": {
+          "url": "incus:images:debian/12/cloud",
+          "format": "container"
+        },
         "libvirt": {
+          "url": "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-amd64.qcow2",
+          "format": "qcow2"
+        },
+        "proxmox": {
           "url": "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-amd64.qcow2",
           "format": "qcow2"
         }
@@ -494,6 +632,10 @@
           "images": {
             "docker-qemu": {
               "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "incus-vm": {
+              "url": "incus:images:debian/12/cloud",
               "format": "container"
             },
             "libvirt": {
@@ -543,7 +685,19 @@
           "url": "docker://qemux/qemu:latest",
           "format": "container"
         },
+        "hyperv": {
+          "url": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2",
+          "format": "qcow2"
+        },
+        "incus-vm": {
+          "url": "incus:images:debian/13/cloud",
+          "format": "container"
+        },
         "libvirt": {
+          "url": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2",
+          "format": "qcow2"
+        },
+        "proxmox": {
           "url": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2",
           "format": "qcow2"
         }
@@ -557,6 +711,10 @@
           "images": {
             "docker-qemu": {
               "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "incus-vm": {
+              "url": "incus:images:debian/13/cloud",
               "format": "container"
             },
             "libvirt": {
@@ -607,7 +765,15 @@
           "url": "docker://qemux/qemu:latest",
           "format": "container"
         },
+        "hyperv": {
+          "url": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2",
+          "format": "qcow2"
+        },
         "libvirt": {
+          "url": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2",
+          "format": "qcow2"
+        },
+        "proxmox": {
           "url": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2",
           "format": "qcow2"
         }
@@ -673,7 +839,15 @@
           "url": "docker://qemux/qemu:latest",
           "format": "container"
         },
+        "hyperv": {
+          "url": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2",
+          "format": "qcow2"
+        },
         "libvirt": {
+          "url": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2",
+          "format": "qcow2"
+        },
+        "proxmox": {
           "url": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2",
           "format": "qcow2"
         }
@@ -738,7 +912,19 @@
           "url": "docker://qemux/qemu:latest",
           "format": "container"
         },
+        "hyperv": {
+          "url": "https://download.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2",
+          "format": "qcow2"
+        },
+        "incus-vm": {
+          "url": "incus:images:fedora/45/cloud",
+          "format": "container"
+        },
         "libvirt": {
+          "url": "https://download.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2",
+          "format": "qcow2"
+        },
+        "proxmox": {
           "url": "https://download.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2",
           "format": "qcow2"
         }
@@ -752,6 +938,10 @@
           "images": {
             "docker-qemu": {
               "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "incus-vm": {
+              "url": "incus:images:fedora/45/cloud",
               "format": "container"
             },
             "libvirt": {
@@ -955,6 +1145,10 @@
         "x86_64"
       ],
       "images": {
+        "docker-qemu": {
+          "url": "docker://qemux/qemu:latest",
+          "format": "container"
+        },
         "libvirt": {
           "url": "https://kali.download/cloud-images/kali-2026.3/kali-linux-2026.3-cloud-genericcloud-amd64.tar.xz",
           "format": "raw",
@@ -962,11 +1156,17 @@
         }
       },
       "params": {
+        "docker_qemu.boot_image": "https://kali.download/cloud-images/kali-2026.3/kali-linux-2026.3-cloud-genericcloud-amd64.tar.xz",
+        "docker_qemu.boot_image_sha256": "087a9c43b6082b0a6aae666debe26c9edf6e3960a90952fc94720e755d628e58",
         "os_variant": "debian13"
       },
       "arch_variants": {
         "arm64": {
           "images": {
+            "docker-qemu": {
+              "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
             "libvirt": {
               "url": "https://kali.download/cloud-images/kali-2026.3/kali-linux-2026.3-cloud-genericcloud-arm64.tar.xz",
               "format": "raw",
@@ -974,6 +1174,8 @@
             }
           },
           "params": {
+            "docker_qemu.boot_image": "https://kali.download/cloud-images/kali-2026.3/kali-linux-2026.3-cloud-genericcloud-arm64.tar.xz",
+            "docker_qemu.boot_image_sha256": "99710b573bf64fb6d995fac564923c1d24881cad6a2002ea9c88f4fb48cf78af",
             "firmware": "efi"
           }
         }
@@ -1444,7 +1646,19 @@
           "url": "docker://qemux/qemu:latest",
           "format": "container"
         },
+        "hyperv": {
+          "url": "https://download.opensuse.org/distribution/leap/16.0/appliances/Leap-16.0-Minimal-VM.x86_64-Cloud.qcow2",
+          "format": "qcow2"
+        },
+        "incus-vm": {
+          "url": "incus:images:opensuse/16.0/cloud",
+          "format": "container"
+        },
         "libvirt": {
+          "url": "https://download.opensuse.org/distribution/leap/16.0/appliances/Leap-16.0-Minimal-VM.x86_64-Cloud.qcow2",
+          "format": "qcow2"
+        },
+        "proxmox": {
           "url": "https://download.opensuse.org/distribution/leap/16.0/appliances/Leap-16.0-Minimal-VM.x86_64-Cloud.qcow2",
           "format": "qcow2"
         }
@@ -1458,6 +1672,10 @@
           "images": {
             "docker-qemu": {
               "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "incus-vm": {
+              "url": "incus:images:opensuse/16.0/cloud",
               "format": "container"
             },
             "libvirt": {
@@ -1507,7 +1725,19 @@
           "url": "docker://qemux/qemu:latest",
           "format": "container"
         },
+        "hyperv": {
+          "url": "https://download.opensuse.org/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.x86_64-Cloud.qcow2",
+          "format": "qcow2"
+        },
+        "incus-vm": {
+          "url": "incus:images:opensuse/tumbleweed/cloud",
+          "format": "container"
+        },
         "libvirt": {
+          "url": "https://download.opensuse.org/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.x86_64-Cloud.qcow2",
+          "format": "qcow2"
+        },
+        "proxmox": {
           "url": "https://download.opensuse.org/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.x86_64-Cloud.qcow2",
           "format": "qcow2"
         }
@@ -1521,6 +1751,10 @@
           "images": {
             "docker-qemu": {
               "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "incus-vm": {
+              "url": "incus:images:opensuse/tumbleweed/cloud",
               "format": "container"
             },
             "libvirt": {
@@ -1570,7 +1804,19 @@
           "url": "docker://qemux/qemu:latest",
           "format": "container"
         },
+        "hyperv": {
+          "url": "https://dl.rockylinux.org/pub/rocky/10/images/x86_64/Rocky-10-GenericCloud-Base.latest.x86_64.qcow2",
+          "format": "qcow2"
+        },
+        "incus-vm": {
+          "url": "incus:images:rockylinux/10/cloud",
+          "format": "container"
+        },
         "libvirt": {
+          "url": "https://dl.rockylinux.org/pub/rocky/10/images/x86_64/Rocky-10-GenericCloud-Base.latest.x86_64.qcow2",
+          "format": "qcow2"
+        },
+        "proxmox": {
           "url": "https://dl.rockylinux.org/pub/rocky/10/images/x86_64/Rocky-10-GenericCloud-Base.latest.x86_64.qcow2",
           "format": "qcow2"
         }
@@ -1633,7 +1879,19 @@
           "url": "docker://qemux/qemu:latest",
           "format": "container"
         },
+        "hyperv": {
+          "url": "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img",
+          "format": "qcow2"
+        },
+        "incus-vm": {
+          "url": "incus:images:ubuntu/noble/cloud",
+          "format": "container"
+        },
         "libvirt": {
+          "url": "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img",
+          "format": "qcow2"
+        },
+        "proxmox": {
           "url": "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img",
           "format": "qcow2"
         }
@@ -1647,6 +1905,10 @@
           "images": {
             "docker-qemu": {
               "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "incus-vm": {
+              "url": "incus:images:ubuntu/noble/cloud",
               "format": "container"
             },
             "libvirt": {
@@ -1696,7 +1958,19 @@
           "url": "docker://qemux/qemu:latest",
           "format": "container"
         },
+        "hyperv": {
+          "url": "https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img",
+          "format": "qcow2"
+        },
+        "incus-vm": {
+          "url": "incus:images:ubuntu/26.04/cloud",
+          "format": "container"
+        },
         "libvirt": {
+          "url": "https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img",
+          "format": "qcow2"
+        },
+        "proxmox": {
           "url": "https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img",
           "format": "qcow2"
         }
@@ -1710,6 +1984,10 @@
           "images": {
             "docker-qemu": {
               "url": "docker://qemux/qemu-arm:latest",
+              "format": "container"
+            },
+            "incus-vm": {
+              "url": "incus:images:ubuntu/26.04/cloud",
               "format": "container"
             },
             "libvirt": {
@@ -1760,7 +2038,15 @@
           "url": "docker://dockurr/windows:latest",
           "format": "container"
         },
+        "hyperv": {
+          "url": "local:windows-10-pro.vhdx",
+          "format": "vhdx"
+        },
         "libvirt": {
+          "url": "local:windows-10-pro.qcow2",
+          "format": "qcow2"
+        },
+        "proxmox": {
           "url": "local:windows-10-pro.qcow2",
           "format": "qcow2"
         }
@@ -1808,7 +2094,15 @@
           "url": "docker://dockurr/windows:latest",
           "format": "container"
         },
+        "hyperv": {
+          "url": "local:windows-11-pro.vhdx",
+          "format": "vhdx"
+        },
         "libvirt": {
+          "url": "local:windows-11-pro.qcow2",
+          "format": "qcow2"
+        },
+        "proxmox": {
           "url": "local:windows-11-pro.qcow2",
           "format": "qcow2"
         }
@@ -1856,7 +2150,15 @@
           "url": "docker://dockurr/windows:latest",
           "format": "container"
         },
+        "hyperv": {
+          "url": "local:windows-server-2022.vhdx",
+          "format": "vhdx"
+        },
         "libvirt": {
+          "url": "local:windows-server-2022.qcow2",
+          "format": "qcow2"
+        },
+        "proxmox": {
           "url": "local:windows-server-2022.qcow2",
           "format": "qcow2"
         }
@@ -1904,7 +2206,15 @@
           "url": "docker://dockurr/windows:latest",
           "format": "container"
         },
+        "hyperv": {
+          "url": "local:windows-server-2025.vhdx",
+          "format": "vhdx"
+        },
         "libvirt": {
+          "url": "local:windows-server-2025.qcow2",
+          "format": "qcow2"
+        },
+        "proxmox": {
           "url": "local:windows-server-2025.qcow2",
           "format": "qcow2"
         }

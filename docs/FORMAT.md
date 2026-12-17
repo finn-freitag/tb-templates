@@ -67,10 +67,10 @@ ARM64 conventions: VMs boot with UEFI (`firmware: efi`, the only option on arm64
 
 ## Formats and special cases
 
-- `format`: `qcow2`, `raw`, `img`, `iso`, `container` (docker images and lxc/incus-vm image server aliases), `oci` (orchard/tart), `none` (usb-phone).
+- `format`: `qcow2`, `raw`, `img`, `iso`, `vhdx` (Hyper-V images), `container` (docker images and lxc/incus-vm image server aliases), `oci` (orchard/tart), `none` (usb-phone).
 - `usb-phone` templates use `url: ""` and `format: none`; templates with the `phone` profile may have empty `supported_services` and zero resources.
 - `https://` images ending in `.zip`, `.tar.xz`, `.tar.gz`, `.xz` or `.gz` are unpacked by the agent (zip/tar: the largest file is the disk image; `sha256` refers to the archive).
-- Validation rules (enforced by `cmd/catalog`): RDP/VNC only for `linux`, `bsd`, `windows`, `macos`, `chromeos` and `browser`; the readiness service must be in `supported_services`; each driver only runs certain families (libvirt: linux, bsd, windows, chromeos; docker-qemu: linux, bsd, windows; lxc: linux; incus-vm: linux; android: android; orchard: macos; usb-phone: android, ios; browser: browser). The same rules apply to the images of every `arch_variants` entry.
+- Validation rules (enforced by `cmd/catalog`): RDP/VNC only for `linux`, `bsd`, `windows`, `macos`, `chromeos` and `browser`; the readiness service must be in `supported_services`; each driver only runs certain families (libvirt: linux, bsd, windows, chromeos; docker-qemu: linux, bsd, windows; lxc: linux; incus-vm: linux; proxmox: linux, windows; hyperv: linux, windows; android: android; orchard: macos; usb-phone: android, ios; browser: browser). The same rules apply to the images of every `arch_variants` entry.
 - `sdk:system-images;android-<api>;<tag>;<abi>` images (format `dir`) are Android SDK packages for the android driver's `emulator` backend (e.g. `google_apis_playstore`); the agent installs them with sdkmanager if its admin accepted the Android SDK license. Param `android.backend: emulator` selects the backend; `emulator.width`, `emulator.height`, `emulator.dpi` set the display.
 - Guest profile `none`: the image is used as it is, without a seed (ChromeOS, browsers).
 
@@ -84,6 +84,7 @@ Params are passed to the driver as `TemplateSpec.params`. Driver-specific keys a
 | `cloudinit.packages` | libvirt, docker-qemu, lxc, incus-vm (cloud-init profile) | extra packages installed on first boot (space or comma separated) |
 | `cloudinit.script` | libvirt, docker-qemu, lxc, incus-vm (cloud-init profile) | shell script run once as root after the packages; output in `/var/log/tossbox-setup.log`. Combine with `readiness: rdp` (or another service the script starts) so the device only turns ready when the script is done |
 | `tpm`, `secure_boot` | libvirt (Windows) | `"true"`/`"false"` |
+| `hyperv.secure_boot` | hyperv | `off` for Linux images whose boot loader is not signed with the Microsoft UEFI CA (Hyper-V enables Secure Boot with that template by default); `on` overrides the node config |
 | `disk_bus`, `video`, `net_model` | libvirt | disk bus (`virtio`, `sata`), video model, NIC model (`virtio`, `e1000e`) overrides |
 | `firmware` | libvirt (non-Windows) | `efi`: boot with UEFI (secure boot off); default BIOS |
 | `gpu` | dashboard | `required`: devices always get a GPU; `recommended`: GPU by default when a node offers one |
@@ -112,7 +113,7 @@ Cuttlefish templates use `images.android.url: local:<dir>` (format `dir`): a dir
 | Scheme | Meaning |
 |---|---|
 | `https://…` | downloaded and cached by the agent (checksum verified if `sha256` set) |
-| `local:<file>` | file that must exist in the agent's image directory, e.g. a licensed Windows golden image built with Packer from `packer/` |
+| `local:<file>` | file that must exist in the agent's image directory, e.g. a licensed Windows golden image built with Packer from `packer/` (`.vhdx` for hyperv) |
 | `docker://<ref>` | container image (docker-qemu, android/redroid, browser) |
 | `local:<dir>` (format `dir`) | android/cuttlefish: image directory below `images_dir` |
 | `oci://<ref>` | OCI VM image (orchard/tart) |
