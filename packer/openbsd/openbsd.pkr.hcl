@@ -63,8 +63,11 @@ variable "efi_firmware_vars" {
 variable "build_password" {
   type        = string
   sensitive   = true
-  default     = "TossboxBuild-Only-1!"
-  description = "Root password during the build; root is locked at the end."
+  description = "Root password during the build, random per build (build.sh generates it, or set PKR_VAR_build_password); root is locked at the end."
+  validation {
+    condition     = length(var.build_password) >= 12
+    error_message = "The build_password must be at least 12 characters."
+  }
 }
 
 variable "cpu_model" {

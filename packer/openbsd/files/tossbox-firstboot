@@ -40,9 +40,27 @@ fi
 log "applying seed for instance $iid"
 
 host=$(line hostname)
-case $host in
-'' | *[!A-Za-z0-9.-]*) log "ignoring invalid host name"; host= ;;
-esac
+# Valid host name (RFC 1123): dot separated labels of 1-63 letters, digits or
+# '-', not starting or ending with '-', at most 253 characters in total.
+valid_host() {
+	[ "${#1}" -ge 1 ] && [ "${#1}" -le 253 ] || return 1
+	case $1 in
+	*[!A-Za-z0-9.-]* | .* | *. | *..* | -* | *.-* | *-. | *-) return 1 ;;
+	esac
+	oldifs=$IFS
+	IFS=.
+	# shellcheck disable=SC2086 # splitting on dots intended
+	set -- $1
+	IFS=$oldifs
+	for label; do
+		[ "${#label}" -le 63 ] || return 1
+	done
+	return 0
+}
+if [ -n "$host" ] && ! valid_host "$host"; then
+	log "ignoring invalid host name"
+	host=
+fi
 if [ -n "$host" ]; then
 	echo "$host" >/etc/myname
 	hostname "$host"

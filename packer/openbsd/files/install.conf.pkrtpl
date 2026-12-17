@@ -17,4 +17,3 @@ Location of sets = cd0
 Pathname to the sets = ${version}/${arch}/
 Set name(s) = -game* -x*
 Directory does not contain SHA256.sig. Continue without verification = yes
-Continue without verification = yes
