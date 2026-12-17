@@ -18,6 +18,17 @@ images:
   libvirt:
     url: local:windows-server-2022.qcow2
     format: qcow2
+  # proxmox: the same golden image (VirtIO drivers), as <data_dir>/images/windows-server-2022.qcow2
+  # on the agent, uploaded to the image storage once.
+  proxmox:
+    url: local:windows-server-2022.qcow2
+    format: qcow2
+  # hyperv: golden image as VHDX, <data_dir>/images/windows-server-2022.vhdx on the Windows
+  # host (convert the packer qcow2 with `qemu-img convert -O vhdx`); needs
+  # cloudbase-init, OpenSSH and RDP like the libvirt image.
+  hyperv:
+    url: local:windows-server-2022.vhdx
+    format: vhdx
   # dockur/windows installs Windows unattended from Microsoft's ISO on first
   # start (10-20 min). The agent sets USERNAME/PASSWORD from the device
   # credentials, VERSION from docker_qemu.version, KEY from the license and HOST from

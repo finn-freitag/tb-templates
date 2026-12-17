@@ -16,6 +16,12 @@ images:
   libvirt:
     url: https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-amd64.qcow2
     format: qcow2
+  proxmox:
+    url: https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-amd64.qcow2
+    format: qcow2
+  hyperv:
+    url: https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-amd64.qcow2
+    format: qcow2
   docker-qemu:
     url: docker://qemux/qemu:latest
     format: container

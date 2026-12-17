@@ -16,6 +16,12 @@ images:
   libvirt:
     url: https://download.opensuse.org/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.x86_64-Cloud.qcow2
     format: qcow2
+  proxmox:
+    url: https://download.opensuse.org/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.x86_64-Cloud.qcow2
+    format: qcow2
+  hyperv:
+    url: https://download.opensuse.org/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.x86_64-Cloud.qcow2
+    format: qcow2
   docker-qemu:
     url: docker://qemux/qemu:latest
     format: container
