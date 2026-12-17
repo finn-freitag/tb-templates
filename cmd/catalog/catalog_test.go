@@ -257,3 +257,38 @@ func TestIncusVMImages(t *testing.T) {
 		t.Fatal("incus-vm accepted for bsd")
 	}
 }
+
+func TestReadmeTable(t *testing.T) {
+	tpl, err := parse([]byte(validLinux))
+	if err != nil {
+		t.Fatal(err)
+	}
+	table := renderTable([]Template{tpl})
+	if !strings.Contains(table, "`"+tpl.ID+"`") || !strings.Contains(table, "`libvirt`") {
+		t.Fatalf("unexpected table:\n%s", table)
+	}
+	path := filepath.Join(t.TempDir(), "README.md")
+	doc := "intro\n" + readmeBegin + "\nold\n" + readmeEnd + "\noutro\n"
+	if err := os.WriteFile(path, []byte(doc), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := syncReadme(path, []Template{tpl}, true); err == nil {
+		t.Fatal("check must fail on a stale table")
+	}
+	if err := syncReadme(path, []Template{tpl}, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := syncReadme(path, []Template{tpl}, true); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := os.ReadFile(path)
+	if !strings.HasPrefix(string(got), "intro\n") || !strings.HasSuffix(string(got), "outro\n") {
+		t.Fatalf("surrounding text changed:\n%s", got)
+	}
+	if err := os.WriteFile(path, []byte("no markers"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := syncReadme(path, []Template{tpl}, false); err == nil {
+		t.Fatal("missing markers must fail")
+	}
+}

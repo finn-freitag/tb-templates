@@ -1,6 +1,6 @@
 // Command catalog validates templates/*.yaml and generates catalog.json.
 //
-//	go run ./cmd/catalog          # validate + write catalog.json
+//	go run ./cmd/catalog          # validate + write catalog.json and the README table
 //	go run ./cmd/catalog -check   # validate + fail if catalog.json is out of date
 package main
 
@@ -29,12 +29,23 @@ type Catalog struct {
 func main() {
 	dir := flag.String("dir", "templates", "directory with template YAML files")
 	out := flag.String("out", "catalog.json", "catalog file to write / check")
-	check := flag.Bool("check", false, "only check that the catalog file is up to date")
+	check := flag.Bool("check", false, "only check that the catalog file and README table are up to date")
+	readme := flag.String("readme", "README.md", "README with the generated template table (empty: skip)")
 	flag.Parse()
 
 	if err := run(*dir, *out, *check, time.Now()); err != nil {
 		fmt.Fprintln(os.Stderr, "catalog:", err)
 		os.Exit(1)
+	}
+	if *readme != "" {
+		tpls, err := LoadDir(*dir)
+		if err == nil {
+			err = syncReadme(*readme, tpls, *check)
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "catalog:", err)
+			os.Exit(1)
+		}
 	}
 }
 
