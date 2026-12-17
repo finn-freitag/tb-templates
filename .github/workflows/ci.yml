@@ -46,7 +46,7 @@ jobs:
           packer init .
           mkdir -p /tmp/virtio && touch /tmp/win.iso /tmp/OVMF_CODE.fd /tmp/OVMF_VARS.fd
           for vars in *.pkrvars.hcl; do
-            packer validate -var-file="$vars" \
+            packer validate -var-file="$vars" -var build_password=ci-validate-only-1 \
               -var iso_url=/tmp/win.iso -var virtio_dir=/tmp/virtio \
               -var efi_firmware_code=/tmp/OVMF_CODE.fd -var efi_firmware_vars=/tmp/OVMF_VARS.fd .
           done
@@ -54,5 +54,5 @@ jobs:
         working-directory: packer/openbsd
         run: |
           packer init .
-          packer validate -var iso_checksum=none .
-          packer validate -var iso_checksum=none -var arch=arm64 .
+          packer validate -var iso_checksum=none -var build_password=ci-validate-only-1 .
+          packer validate -var iso_checksum=none -var build_password=ci-validate-only-1 -var arch=arm64 .
