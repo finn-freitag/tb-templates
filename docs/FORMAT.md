@@ -71,6 +71,7 @@ ARM64 conventions: VMs boot with UEFI (`firmware: efi`, the only option on arm64
 - `usb-phone` templates use `url: ""` and `format: none`; templates with the `phone` profile may have empty `supported_services` and zero resources.
 - `https://` images ending in `.zip`, `.tar.xz`, `.tar.gz`, `.xz` or `.gz` are unpacked by the agent (zip/tar: the largest file is the disk image; `sha256` refers to the archive).
 - Validation rules (enforced by `cmd/catalog`): RDP/VNC only for `linux`, `bsd`, `windows`, `macos`, `chromeos` and `browser`; the readiness service must be in `supported_services`; each driver only runs certain families (libvirt: linux, bsd, windows, chromeos; docker-qemu: linux, bsd, windows; lxc: linux; android: android; orchard: macos; usb-phone: android, ios; browser: browser). The same rules apply to the images of every `arch_variants` entry.
+- `sdk:system-images;android-<api>;<tag>;<abi>` images (format `dir`) are Android SDK packages for the android driver's `emulator` backend (e.g. `google_apis_playstore`); the agent installs them with sdkmanager if its admin accepted the Android SDK license. Param `android.backend: emulator` selects the backend; `emulator.width`, `emulator.height`, `emulator.dpi` set the display.
 - Guest profile `none`: the image is used as it is, without a seed (ChromeOS, browsers).
 
 ## Known params
@@ -96,7 +97,8 @@ Params are passed to the driver as `TemplateSpec.params`. Driver-specific keys a
 | `docker_qemu.prepared_storage` | docker-qemu (Windows) | `local:<dir>` with an installed dockur `/storage` snapshot (skips the install; keeps the snapshot's password) |
 | `lxc.type` | lxc | `container` (default) or `virtual-machine` |
 | `lxc.packages` | lxc | packages cloud-init installs (space or comma separated); default `openssh-server`, since `images:` cloud variants ship without an SSH server |
-| `android.backend` | android | `redroid` or `cuttlefish` (a device param `backend` overrides it) |
+| `android.backend` | android | `redroid`, `cuttlefish` or `emulator` (a device param `backend` overrides it) |
+| `emulator.width`, `emulator.height`, `emulator.dpi` | android (emulator) | display size and density (defaults 1080x1920, 420) |
 | `redroid.width`, `redroid.height`, `redroid.dpi` | android (redroid) | display size / density |
 | `redroid.requires_ashmem` | android (redroid) | `"true"`: the image needs the ashmem kernel driver; creation fails with a clear message on nodes without it |
 | `orchard.image_username`, `orchard.image_password` | orchard | credentials baked into the Tart image; Orchard connects with them and the agent sets the generated password after boot |

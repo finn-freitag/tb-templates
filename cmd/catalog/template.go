@@ -109,10 +109,11 @@ var (
 		"libvirt":     {"https", "local"},
 		"docker-qemu": {"docker", "https", "local"},
 		"lxc":         {"incus"},
-		"android":     {"docker", "local", "https"},
-		"orchard":     {"oci"},
-		"usb-phone":   {""},
-		"browser":     {"docker"},
+		// sdk: Android SDK system image package (android emulator backend).
+		"android":   {"docker", "local", "https", "sdk"},
+		"orchard":   {"oci"},
+		"usb-phone": {""},
+		"browser":   {"docker"},
 	}
 
 	// Drivers each family may run on.
@@ -136,9 +137,9 @@ var (
 		// OpenBSD: the tossbox-firstboot script baked into the image reads
 		// a "tbseed" ISO (see docs/FORMAT.md and packer/openbsd).
 		"openbsd": {"bsd"},
-		"android":        {"android"},
-		"tart":           {"macos", "ios"},
-		"phone":          {"android", "ios"},
+		"android": {"android"},
+		"tart":    {"macos", "ios"},
+		"phone":   {"android", "ios"},
 		// No guest provisioning: the image is used as it is (ChromeOS,
 		// browsers configured through the driver).
 		"none": {"chromeos", "browser"},
@@ -146,6 +147,9 @@ var (
 
 	desktopServices = []string{"rdp", "vnc"}
 )
+
+// sdkSysImageRE matches an Android SDK system image package path.
+var sdkSysImageRE = regexp.MustCompile(`^system-images;android-[A-Za-z0-9._-]+;[a-z0-9_]+;(x86_64|x86|arm64-v8a|armeabi-v7a)$`)
 
 // scheme returns the URL scheme of an image reference ("" if empty).
 func scheme(url string) string {
@@ -162,6 +166,8 @@ func scheme(url string) string {
 		return "oci"
 	case strings.HasPrefix(url, "incus:"):
 		return "incus"
+	case strings.HasPrefix(url, "sdk:"):
+		return "sdk"
 	}
 	return "invalid"
 }
@@ -298,6 +304,9 @@ func (t *Template) validateImages(field string, images map[string]Image, add fun
 		}
 		if !slices.Contains(formats, img.Format) {
 			add("%s.%s: format %q must be one of %v", field, d, img.Format, formats)
+		}
+		if sc == "sdk" && (!sdkSysImageRE.MatchString(strings.TrimPrefix(img.URL, "sdk:")) || img.Format != "dir") {
+			add("%s.%s: url %q must be sdk:system-images;android-<api>;<tag>;<abi> with format dir", field, d, img.URL)
 		}
 		if img.SHA256 != "" {
 			if b, err := hex.DecodeString(img.SHA256); err != nil || len(b) != 32 {

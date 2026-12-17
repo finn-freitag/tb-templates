@@ -160,6 +160,40 @@ images:
 	}
 }
 
+func TestAndroidSDKImage(t *testing.T) {
+	src := `id: android-15-play
+name: Android 15 with Google Play
+version: "1"
+family: android
+guest_profile: android
+readiness: adb
+default_user: shell
+supported_services: [adb]
+min_resources: { vcpus: 2, ram_mb: 2048, storage_gb: 8 }
+default_resources: { vcpus: 4, ram_mb: 4096, storage_gb: 16 }
+license: false
+arch: [x86_64]
+images:
+  android:
+    url: sdk:system-images;android-35;google_apis_playstore;x86_64
+    format: dir
+`
+	if _, err := parse([]byte(src)); err != nil {
+		t.Fatal(err)
+	}
+	for from, to := range map[string]string{
+		"format: dir": "format: container",
+		"android-35;": "../35;",
+		";x86_64\n":   ";mips\n",
+		"url: sdk:":   "url: sdk:emulator;",
+	} {
+		bad := strings.Replace(src, from, to, 1)
+		if _, err := parse([]byte(bad)); err == nil || !strings.Contains(err.Error(), "sdk:system-images") {
+			t.Errorf("%s -> %s: %v", from, to, err)
+		}
+	}
+}
+
 func TestRunWriteAndCheck(t *testing.T) {
 	dir := t.TempDir()
 	tdir := filepath.Join(dir, "templates")
