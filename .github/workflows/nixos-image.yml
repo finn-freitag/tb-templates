@@ -24,8 +24,14 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
-      - name: Enable KVM
+      - name: Enable KVM (if available)
         run: |
+          # GitHub's arm64 runners have no /dev/kvm; the build then falls back
+          # to TCG (slow but works), so a failure here must not be fatal.
+          if ! sudo modprobe kvm 2>/dev/null && [ ! -e /dev/kvm ]; then
+            echo "no /dev/kvm on this runner, building without KVM (TCG)"
+            exit 0
+          fi
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -34,6 +40,7 @@ jobs:
           extra_nix_config: |
             system-features = nixos-test benchmark big-parallel kvm
       - name: Build
+        timeout-minutes: 300
         run: nix build ./nix/nixos#${{ matrix.package }} -L -o result
       - name: Compress
         run: |
