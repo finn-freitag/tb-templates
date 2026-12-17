@@ -112,6 +112,7 @@ var (
 		"docker-qemu": {"docker", "https", "local"},
 		"lxc":         {"incus"},
 		"incus-vm":    {"incus", "https"},
+		"microvm":     {"https", "local"},
 		"android":     {"docker", "local", "https", "sdk"},
 		"orchard":     {"oci"},
 		"usb-phone":   {""},
@@ -120,7 +121,7 @@ var (
 
 	// Drivers each family may run on.
 	familyDrivers = map[string][]string{
-		"linux":   {"libvirt", "docker-qemu", "lxc", "incus-vm", "proxmox", "hyperv"},
+		"linux":   {"libvirt", "docker-qemu", "lxc", "incus-vm", "proxmox", "hyperv", "microvm"},
 		"bsd":     {"libvirt", "docker-qemu"},
 		"windows": {"libvirt", "docker-qemu", "proxmox", "hyperv"},
 		"android": {"android", "libvirt", "usb-phone"},

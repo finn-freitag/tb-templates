@@ -1,0 +1,30 @@
+id: debian-13-microvm
+name: Debian 13 (microVM)
+description: Debian generic cloud image as a Firecracker / Cloud Hypervisor microVM, for fast throwaway shells and CI jobs
+version: "1"
+family: linux
+icon: debian
+guest_profile: cloud-init
+readiness: ssh
+default_user: tossbox
+supported_services: [ssh, http, https]
+min_resources: { vcpus: 1, ram_mb: 512, storage_gb: 4 }
+default_resources: { vcpus: 1, ram_mb: 512, storage_gb: 8 }
+license: false
+arch: [x86_64]
+images:
+  microvm:
+    url: https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2
+    format: qcow2
+params:
+  # Firecracker (and Cloud Hypervisor with microvm.boot: kernel) boot this
+  # uncompressed kernel from the Firecracker CI artifacts: virtio, ext4 and
+  # cgroups built in, 6.18 so it can mount the Debian 13 root filesystem.
+  # The image's root partition is /dev/vda1; cloud-init is seeded through the
+  # root filesystem (the kernel has no iso9660/vfat).
+  microvm.kernel: https://s3.amazonaws.com/spec.ccfc.min/firecracker-ci/20261216-389b9d58e0cc-0/x86_64/vmlinux-6.18.65
+  microvm.kernel_sha256: 7f8ba4d0787cdd4167530c686a041943b999afc1157eaf558240541a679f1030
+  # Cloud Hypervisor boots the image's own kernel through this UEFI firmware
+  # (cloud-hypervisor/edk2 release ch-97eeb7b09).
+  microvm.firmware: https://github.com/cloud-hypervisor/edk2/releases/download/ch-97eeb7b09/CLOUDHV.fd
+  microvm.firmware_sha256: dc2fc8f0e43b96712d9fccc52a3a590769606412b3e1bc911d217addd3bef624

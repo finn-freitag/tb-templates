@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-17T01:56:24Z",
+  "generated_at": "2026-12-17T02:15:41Z",
   "templates": [
     {
       "id": "almalinux-10",
@@ -875,6 +875,48 @@
             "firmware": "efi"
           }
         }
+      }
+    },
+    {
+      "id": "debian-13-microvm",
+      "name": "Debian 13 (microVM)",
+      "description": "Debian generic cloud image as a Firecracker / Cloud Hypervisor microVM, for fast throwaway shells and CI jobs",
+      "version": "1",
+      "family": "linux",
+      "icon": "debian",
+      "guest_profile": "cloud-init",
+      "readiness": "ssh",
+      "default_user": "tossbox",
+      "supported_services": [
+        "ssh",
+        "http",
+        "https"
+      ],
+      "min_resources": {
+        "vcpus": 1,
+        "ram_mb": 512,
+        "storage_gb": 4
+      },
+      "default_resources": {
+        "vcpus": 1,
+        "ram_mb": 512,
+        "storage_gb": 8
+      },
+      "license": false,
+      "arch": [
+        "x86_64"
+      ],
+      "images": {
+        "microvm": {
+          "url": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2",
+          "format": "qcow2"
+        }
+      },
+      "params": {
+        "microvm.firmware": "https://github.com/cloud-hypervisor/edk2/releases/download/ch-97eeb7b09/CLOUDHV.fd",
+        "microvm.firmware_sha256": "dc2fc8f0e43b96712d9fccc52a3a590769606412b3e1bc911d217addd3bef624",
+        "microvm.kernel": "https://s3.amazonaws.com/spec.ccfc.min/firecracker-ci/20261216-389b9d58e0cc-0/x86_64/vmlinux-6.18.65",
+        "microvm.kernel_sha256": "7f8ba4d0787cdd4167530c686a041943b999afc1157eaf558240541a679f1030"
       }
     },
     {
@@ -1921,6 +1963,48 @@
             "firmware": "efi"
           }
         }
+      }
+    },
+    {
+      "id": "ubuntu-24-04-microvm",
+      "name": "Ubuntu 24.04 LTS (microVM)",
+      "description": "Ubuntu server cloud image as a Firecracker / Cloud Hypervisor microVM, for fast throwaway shells and CI jobs",
+      "version": "1",
+      "family": "linux",
+      "icon": "ubuntu",
+      "guest_profile": "cloud-init",
+      "readiness": "ssh",
+      "default_user": "tossbox",
+      "supported_services": [
+        "ssh",
+        "http",
+        "https"
+      ],
+      "min_resources": {
+        "vcpus": 1,
+        "ram_mb": 512,
+        "storage_gb": 4
+      },
+      "default_resources": {
+        "vcpus": 1,
+        "ram_mb": 512,
+        "storage_gb": 8
+      },
+      "license": false,
+      "arch": [
+        "x86_64"
+      ],
+      "images": {
+        "microvm": {
+          "url": "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img",
+          "format": "qcow2"
+        }
+      },
+      "params": {
+        "microvm.firmware": "https://github.com/cloud-hypervisor/edk2/releases/download/ch-97eeb7b09/CLOUDHV.fd",
+        "microvm.firmware_sha256": "dc2fc8f0e43b96712d9fccc52a3a590769606412b3e1bc911d217addd3bef624",
+        "microvm.kernel": "https://s3.amazonaws.com/spec.ccfc.min/firecracker-ci/20261216-389b9d58e0cc-0/x86_64/vmlinux-6.18.65",
+        "microvm.kernel_sha256": "7f8ba4d0787cdd4167530c686a041943b999afc1157eaf558240541a679f1030"
       }
     },
     {
