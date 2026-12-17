@@ -109,6 +109,7 @@ var (
 		"libvirt":     {"https", "local"},
 		"docker-qemu": {"docker", "https", "local"},
 		"lxc":         {"incus"},
+		"microvm":     {"https", "local"},
 		"android":     {"docker", "local", "https"},
 		"orchard":     {"oci"},
 		"usb-phone":   {""},
@@ -117,7 +118,7 @@ var (
 
 	// Drivers each family may run on.
 	familyDrivers = map[string][]string{
-		"linux":   {"libvirt", "docker-qemu", "lxc"},
+		"linux":   {"libvirt", "docker-qemu", "lxc", "microvm"},
 		"bsd":     {"libvirt", "docker-qemu"},
 		"windows": {"libvirt", "docker-qemu"},
 		"android": {"android", "libvirt", "usb-phone"},
@@ -136,9 +137,9 @@ var (
 		// OpenBSD: the tossbox-firstboot script baked into the image reads
 		// a "tbseed" ISO (see docs/FORMAT.md and packer/openbsd).
 		"openbsd": {"bsd"},
-		"android":        {"android"},
-		"tart":           {"macos", "ios"},
-		"phone":          {"android", "ios"},
+		"android": {"android"},
+		"tart":    {"macos", "ios"},
+		"phone":   {"android", "ios"},
 		// No guest provisioning: the image is used as it is (ChromeOS,
 		// browsers configured through the driver).
 		"none": {"chromeos", "browser"},

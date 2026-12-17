@@ -70,7 +70,7 @@ ARM64 conventions: VMs boot with UEFI (`firmware: efi`, the only option on arm64
 - `format`: `qcow2`, `raw`, `img`, `iso`, `container` (docker images and lxc/incus images), `oci` (orchard/tart), `none` (usb-phone).
 - `usb-phone` templates use `url: ""` and `format: none`; templates with the `phone` profile may have empty `supported_services` and zero resources.
 - `https://` images ending in `.zip`, `.tar.xz`, `.tar.gz`, `.xz` or `.gz` are unpacked by the agent (zip/tar: the largest file is the disk image; `sha256` refers to the archive).
-- Validation rules (enforced by `cmd/catalog`): RDP/VNC only for `linux`, `bsd`, `windows`, `macos`, `chromeos` and `browser`; the readiness service must be in `supported_services`; each driver only runs certain families (libvirt: linux, bsd, windows, chromeos; docker-qemu: linux, bsd, windows; lxc: linux; android: android; orchard: macos; usb-phone: android, ios; browser: browser). The same rules apply to the images of every `arch_variants` entry.
+- Validation rules (enforced by `cmd/catalog`): RDP/VNC only for `linux`, `bsd`, `windows`, `macos`, `chromeos` and `browser`; the readiness service must be in `supported_services`; each driver only runs certain families (libvirt: linux, bsd, windows, chromeos; docker-qemu: linux, bsd, windows; lxc: linux; microvm: linux; android: android; orchard: macos; usb-phone: android, ios; browser: browser). The same rules apply to the images of every `arch_variants` entry.
 - Guest profile `none`: the image is used as it is, without a seed (ChromeOS, browsers).
 
 ## Known params
@@ -94,6 +94,13 @@ Params are passed to the driver as `TemplateSpec.params`. Driver-specific keys a
 | `docker_qemu.version` | docker-qemu (Windows) | dockur `VERSION` (`11`, `2025`, …) |
 | `docker_qemu.edition`, `docker_qemu.language` | docker-qemu (Windows) | dockur `EDITION`, `LANGUAGE` |
 | `docker_qemu.prepared_storage` | docker-qemu (Windows) | `local:<dir>` with an installed dockur `/storage` snapshot (skips the install; keeps the snapshot's password) |
+| `microvm.backend` | microvm | `firecracker` or `cloud-hypervisor`; default: the node's `drivers.microvm.backend`, else the first installed VMM (a device param `microvm.backend` overrides it) |
+| `microvm.kernel`, `microvm.kernel_sha256` | microvm | uncompressed kernel (`vmlinux`) for direct boot: `https://`, `local:<file>` or an absolute path on the node. Required for Firecracker; Cloud Hypervisor uses it with `microvm.boot: kernel` |
+| `microvm.firmware`, `microvm.firmware_sha256` | microvm (cloud-hypervisor) | UEFI firmware (`CLOUDHV.fd`) that boots the image's own kernel (default boot mode of Cloud Hypervisor) |
+| `microvm.boot` | microvm | `kernel` or `firmware`; default `kernel` for Firecracker, `firmware` for Cloud Hypervisor when a firmware is known |
+| `microvm.root` | microvm | root device of the image for kernel boot (default `/dev/vda1`: first partition of a GPT disk; `/dev/vda`: filesystem on the whole disk) |
+| `microvm.cmdline` | microvm | extra kernel arguments |
+| `microvm.seed` | microvm | how cloud-init is seeded: `inject` (files written into the ext4 root filesystem, default for kernel boot) or `iso` (seed disk, default for firmware boot) |
 | `lxc.type` | lxc | `container` (default) or `virtual-machine` |
 | `lxc.packages` | lxc | packages cloud-init installs (space or comma separated); default `openssh-server`, since `images:` cloud variants ship without an SSH server |
 | `android.backend` | android | `redroid` or `cuttlefish` (a device param `backend` overrides it) |
