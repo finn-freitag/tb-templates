@@ -28,13 +28,13 @@ jobs:
         run: |
           # GitHub's arm64 runners have no /dev/kvm; the build then falls back
           # to TCG (slow but works), so a failure here must not be fatal.
-          if ! sudo modprobe kvm 2>/dev/null && [ ! -e /dev/kvm ]; then
+          if [ ! -e /dev/kvm ]; then
             echo "no /dev/kvm on this runner, building without KVM (TCG)"
             exit 0
           fi
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
+          sudo udevadm trigger --name-match=kvm || true
       - uses: cachix/install-nix-action@v31
         with:
           extra_nix_config: |
