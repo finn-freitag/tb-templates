@@ -11,7 +11,7 @@ on:
       - "nix/nixos/**"
       - ".github/workflows/nixos-image.yml"
 permissions:
-  contents: write
+  contents: read
 env:
   NIXOS_RELEASE: "26.11"
 jobs:
@@ -50,6 +50,8 @@ jobs:
   release:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
