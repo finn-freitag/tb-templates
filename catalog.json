@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-17T02:15:41Z",
+  "generated_at": "2026-12-17T09:05:24Z",
   "templates": [
     {
       "id": "almalinux-10",
@@ -1536,7 +1536,7 @@
       "id": "nixos-26-11",
       "name": "NixOS 26.11",
       "description": "NixOS with cloud-init, built from nix/nixos in this repository",
-      "version": "1",
+      "version": "2",
       "family": "linux",
       "icon": "nixos",
       "guest_profile": "cloud-init",
@@ -1568,12 +1568,14 @@
           "format": "container"
         },
         "libvirt": {
-          "url": "local:tossbox-nixos-26.11-x86_64.qcow2",
-          "format": "qcow2"
+          "url": "https://github.com/finn-freitag/tb-templates/releases/download/nixos-26.11-20261217-3/tossbox-nixos-26.11-x86_64.qcow2",
+          "format": "qcow2",
+          "sha256": "3a0e46687f9d1d21a7c3aa329c0d8a563c82225a68f747e93d54ffa492860f0a"
         }
       },
       "params": {
-        "docker_qemu.boot_image": "local:tossbox-nixos-26.11-x86_64.qcow2",
+        "docker_qemu.boot_image": "https://github.com/finn-freitag/tb-templates/releases/download/nixos-26.11-20261217-3/tossbox-nixos-26.11-x86_64.qcow2",
+        "docker_qemu.boot_image_sha256": "3a0e46687f9d1d21a7c3aa329c0d8a563c82225a68f747e93d54ffa492860f0a",
         "os_variant": "nixos-unknown"
       },
       "arch_variants": {
@@ -1584,12 +1586,14 @@
               "format": "container"
             },
             "libvirt": {
-              "url": "local:tossbox-nixos-26.11-arm64.qcow2",
-              "format": "qcow2"
+              "url": "https://github.com/finn-freitag/tb-templates/releases/download/nixos-26.11-20261217-3/tossbox-nixos-26.11-arm64.qcow2",
+              "format": "qcow2",
+              "sha256": "7be3ca64fbe4f5ee380aeeac7883a43a3e3d990248f6dc6c1f9c35ab72f8ae65"
             }
           },
           "params": {
-            "docker_qemu.boot_image": "local:tossbox-nixos-26.11-arm64.qcow2",
+            "docker_qemu.boot_image": "https://github.com/finn-freitag/tb-templates/releases/download/nixos-26.11-20261217-3/tossbox-nixos-26.11-arm64.qcow2",
+            "docker_qemu.boot_image_sha256": "7be3ca64fbe4f5ee380aeeac7883a43a3e3d990248f6dc6c1f9c35ab72f8ae65",
             "firmware": "efi"
           }
         }

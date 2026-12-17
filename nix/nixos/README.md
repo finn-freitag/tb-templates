@@ -27,7 +27,12 @@ The build needs KVM (`/dev/kvm`) and about 5 GB in `/nix/store`. The result is `
 - `tossbox-nixos-26.11-arm64.qcow2`
 - `SHA256SUMS`
 
-Each build gets its own release, because agents cache images by URL. After a release, update the template:
+Each build gets its own release (there is deliberately no moving "latest" asset), because agents cache images by URL and the sha256 must match. The template points at the current release with URL and sha256 (`images.libvirt`, `params.docker_qemu.boot_image` / `docker_qemu.boot_image_sha256` and the same in `arch_variants.arm64`).
+
+## Switching to a newer release
+
+1. Take the tag of the new release (`gh release list -R finn-freitag/tb-templates`) and download only its `SHA256SUMS`.
+2. In `templates/nixos-26-11.yaml` replace the tag in the four download URLs and the four `sha256` values (x86_64 and arm64 each for `libvirt` and docker-qemu):
 
 ```yaml
   libvirt:
@@ -36,11 +41,11 @@ Each build gets its own release, because agents cache images by URL. After a rel
     sha256: <from SHA256SUMS>
 ```
 
-(the same for `docker_qemu.boot_image` / `docker_qemu.boot_image_sha256` and the arm64 variant), bump `version` and regenerate `catalog.json`.
+3. Bump `version`, run `go run ./cmd/catalog` and commit `catalog.json` and the README table.
 
 ## Without a release
 
-Until a release exists the template uses `local:` images: copy the built image to every node that should offer NixOS, with the file name from the template:
+For testing a local build you can temporarily use `local:` images: copy the built image to every node with the file name from the template (`url: local:tossbox-nixos-26.11-x86_64.qcow2`, no sha256):
 
 ```bash
 scp result/nixos-image-*.qcow2 node:/var/lib/tb-agent/images/tossbox-nixos-26.11-x86_64.qcow2
