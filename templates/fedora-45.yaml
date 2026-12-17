@@ -16,6 +16,9 @@ images:
   libvirt:
     url: https://download.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2
     format: qcow2
+  incus-vm:
+    url: incus:images:fedora/45/cloud
+    format: container
   docker-qemu:
     url: docker://qemux/qemu:latest
     format: container
@@ -31,6 +34,9 @@ arch_variants:
       libvirt:
         url: https://download.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/aarch64/images/Fedora-Cloud-Base-Generic-45-1.4.aarch64.qcow2
         format: qcow2
+      incus-vm:
+        url: incus:images:fedora/45/cloud
+        format: container
       docker-qemu:
         url: docker://qemux/qemu-arm:latest
         format: container

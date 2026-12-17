@@ -16,6 +16,9 @@ images:
   libvirt:
     url: https://download.opensuse.org/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.x86_64-Cloud.qcow2
     format: qcow2
+  incus-vm:
+    url: incus:images:opensuse/tumbleweed/cloud
+    format: container
   docker-qemu:
     url: docker://qemux/qemu:latest
     format: container
@@ -28,6 +31,9 @@ arch_variants:
       libvirt:
         url: https://download.opensuse.org/ports/aarch64/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.aarch64-Cloud.qcow2
         format: qcow2
+      incus-vm:
+        url: incus:images:opensuse/tumbleweed/cloud
+        format: container
       docker-qemu:
         url: docker://qemux/qemu-arm:latest
         format: container

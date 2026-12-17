@@ -16,6 +16,9 @@ images:
   libvirt:
     url: https://dl.rockylinux.org/pub/rocky/10/images/x86_64/Rocky-10-GenericCloud-Base.latest.x86_64.qcow2
     format: qcow2
+  incus-vm:
+    url: incus:images:rockylinux/10/cloud
+    format: container
   docker-qemu:
     url: docker://qemux/qemu:latest
     format: container

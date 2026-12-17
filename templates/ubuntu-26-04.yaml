@@ -16,6 +16,9 @@ images:
   libvirt:
     url: https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img
     format: qcow2
+  incus-vm:
+    url: incus:images:ubuntu/26.04/cloud
+    format: container
   docker-qemu:
     url: docker://qemux/qemu:latest
     format: container
@@ -31,6 +34,9 @@ arch_variants:
       libvirt:
         url: https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-arm64.img
         format: qcow2
+      incus-vm:
+        url: incus:images:ubuntu/26.04/cloud
+        format: container
       docker-qemu:
         url: docker://qemux/qemu-arm:latest
         format: container
